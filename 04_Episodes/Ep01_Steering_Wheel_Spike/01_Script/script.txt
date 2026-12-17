@@ -1,0 +1,23 @@
+Stickman Episode 1: The Steering-Wheel Spike Paradox (Peltzman Effect)
+Style: 2D Hand-Drawn Stickman inside Stylized Painted 3D World (1080x1920 @ 60 fps Three.js)
+Target Duration: ~56-60 seconds
+
+[Beat 1: 0:00 - 0:06 | Cold Paradox Hook]
+Scene: Over-the-shoulder interior car cockpit at golden sunset. Gleaming steel spike bolted onto center of beveled 3D steering wheel aimed toward panicked 2D stickman driver.
+VO: "If engineers bolted a razor-sharp steel spike straight onto your steering wheel, car crashes wouldn't go up. They would practically vanish."
+
+[Beat 2: 0:06 - 0:18 | Inciting Attempt]
+Scene: Daytime painted-3D city street & sunlit safety lab workbench. Stickman engineer adds padded dashboards, seatbelts, and puffy airbags.
+VO: "For decades, automakers made cars safer than ever—adding seatbelts, padded airbags, and crumple zones. Everyone expected reckless driving to disappear. Instead, something strange happened."
+
+[Beat 3: 0:18 - 0:34 | Escalation & Crowd Reaction]
+Scene: Inside sleek airbag-padded car, stickman driver puts on cool sunglasses, slams the gas pedal, and speeds past shocked stickman pedestrians standing in a sunny city plaza.
+VO: "Wrapped inside a steel pillow, drivers stopped feeling scared. They started texting, tailgating, and slamming the gas—trading your extra safety straight for reckless speed."
+
+[Beat 4: 0:34 - 0:50 | The Hidden Twist]
+Scene: Night study chalkboard desk ("SAFETY ↑ = CAUTION ↓") cutting directly to a wet rain-slicked indigo alley intersection at night. Headlight beam cone cuts fog while stickman driver creeps nervously at 2 mph staring at the steel spike inches away.
+VO: "Economist Gordon Tullock suggested a dark thought experiment: rip out the airbag, and aim a blade straight at the driver's heart. Suddenly, nobody speeds. Every turn feels like carrying nitroglycerin."
+
+[Beat 5: 0:50 - 0:58 | Razor Payoff]
+Scene: Close-up car creeps gingerly over a speed bump, glowing red brake lights bloom in wet puddles, stickman sighs with a huge blue sweat drop & deadpan stare at viewer.
+VO: "Your brain hates danger less than it hates feeling unprotected—which means the safest car on Earth might be the one that terrifies you to drive."

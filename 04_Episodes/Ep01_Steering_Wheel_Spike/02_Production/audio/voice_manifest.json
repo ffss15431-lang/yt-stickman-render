@@ -1,0 +1,780 @@
+{
+  "total_duration_s": 47.4049,
+  "beat_starts": {
+    "1": 0.0,
+    "2": 8.0493,
+    "3": 19.6125,
+    "4": 28.7269,
+    "5": 39.5567
+  },
+  "words": [
+    {
+      "word": "If",
+      "beat": 1,
+      "start_s": 0.02,
+      "end_s": 0.1539
+    },
+    {
+      "word": "engineers",
+      "beat": 1,
+      "start_s": 0.1651,
+      "end_s": 0.6896
+    },
+    {
+      "word": "bolted",
+      "beat": 1,
+      "start_s": 0.7455,
+      "end_s": 1.1361
+    },
+    {
+      "word": "a",
+      "beat": 1,
+      "start_s": 1.2588,
+      "end_s": 1.3788
+    },
+    {
+      "word": "razor-sharp",
+      "beat": 1,
+      "start_s": 1.3481,
+      "end_s": 2.107
+    },
+    {
+      "word": "steel",
+      "beat": 1,
+      "start_s": 2.1182,
+      "end_s": 2.5423
+    },
+    {
+      "word": "spike",
+      "beat": 1,
+      "start_s": 2.7097,
+      "end_s": 3.1003
+    },
+    {
+      "word": "straight",
+      "beat": 1,
+      "start_s": 3.2455,
+      "end_s": 3.7477
+    },
+    {
+      "word": "onto",
+      "beat": 1,
+      "start_s": 3.8816,
+      "end_s": 4.0936
+    },
+    {
+      "word": "your",
+      "beat": 1,
+      "start_s": 4.0937,
+      "end_s": 4.2164
+    },
+    {
+      "word": "steering",
+      "beat": 1,
+      "start_s": 4.2164,
+      "end_s": 4.5847
+    },
+    {
+      "word": "wheel",
+      "beat": 1,
+      "start_s": 4.5847,
+      "end_s": 4.9084
+    },
+    {
+      "word": "car",
+      "beat": 1,
+      "start_s": 4.9949,
+      "end_s": 5.188
+    },
+    {
+      "word": "crashes",
+      "beat": 1,
+      "start_s": 5.188,
+      "end_s": 5.6426
+    },
+    {
+      "word": "wouldn't",
+      "beat": 1,
+      "start_s": 5.6426,
+      "end_s": 5.8357
+    },
+    {
+      "word": "go",
+      "beat": 1,
+      "start_s": 5.8471,
+      "end_s": 6.0289
+    },
+    {
+      "word": "up",
+      "beat": 1,
+      "start_s": 6.0289,
+      "end_s": 6.2335
+    },
+    {
+      "word": "They",
+      "beat": 1,
+      "start_s": 6.5858,
+      "end_s": 6.7058
+    },
+    {
+      "word": "would",
+      "beat": 1,
+      "start_s": 6.6426,
+      "end_s": 6.7789
+    },
+    {
+      "word": "practically",
+      "beat": 1,
+      "start_s": 6.7789,
+      "end_s": 7.2335
+    },
+    {
+      "word": "vanish",
+      "beat": 1,
+      "start_s": 7.2335,
+      "end_s": 7.8244
+    },
+    {
+      "word": "For",
+      "beat": 2,
+      "start_s": 8.0693,
+      "end_s": 8.1893
+    },
+    {
+      "word": "decades",
+      "beat": 2,
+      "start_s": 8.168,
+      "end_s": 8.8039
+    },
+    {
+      "word": "automakers",
+      "beat": 2,
+      "start_s": 9.1549,
+      "end_s": 9.6483
+    },
+    {
+      "word": "made",
+      "beat": 2,
+      "start_s": 9.6483,
+      "end_s": 9.8456
+    },
+    {
+      "word": "cars",
+      "beat": 2,
+      "start_s": 9.8456,
+      "end_s": 10.1746
+    },
+    {
+      "word": "safer",
+      "beat": 2,
+      "start_s": 10.1855,
+      "end_s": 10.7557
+    },
+    {
+      "word": "than",
+      "beat": 2,
+      "start_s": 10.7557,
+      "end_s": 10.8873
+    },
+    {
+      "word": "ever",
+      "beat": 2,
+      "start_s": 10.8983,
+      "end_s": 11.1614
+    },
+    {
+      "word": "adding",
+      "beat": 2,
+      "start_s": 11.6877,
+      "end_s": 11.8851
+    },
+    {
+      "word": "seatbelts",
+      "beat": 2,
+      "start_s": 11.8851,
+      "end_s": 12.5211
+    },
+    {
+      "word": "padded",
+      "beat": 2,
+      "start_s": 12.5869,
+      "end_s": 12.861
+    },
+    {
+      "word": "airbags",
+      "beat": 2,
+      "start_s": 12.861,
+      "end_s": 13.4531
+    },
+    {
+      "word": "and",
+      "beat": 2,
+      "start_s": 13.5956,
+      "end_s": 13.7156
+    },
+    {
+      "word": "crumple",
+      "beat": 2,
+      "start_s": 13.6943,
+      "end_s": 13.9794
+    },
+    {
+      "word": "zones",
+      "beat": 2,
+      "start_s": 13.9794,
+      "end_s": 14.4728
+    },
+    {
+      "word": "Everyone",
+      "beat": 2,
+      "start_s": 14.5881,
+      "end_s": 14.9341
+    },
+    {
+      "word": "expected",
+      "beat": 2,
+      "start_s": 14.9452,
+      "end_s": 15.5256
+    },
+    {
+      "word": "reckless",
+      "beat": 2,
+      "start_s": 15.6261,
+      "end_s": 16.2511
+    },
+    {
+      "word": "driving",
+      "beat": 2,
+      "start_s": 16.385,
+      "end_s": 16.7979
+    },
+    {
+      "word": "to",
+      "beat": 2,
+      "start_s": 16.7979,
+      "end_s": 16.9179
+    },
+    {
+      "word": "drop",
+      "beat": 2,
+      "start_s": 16.8649,
+      "end_s": 17.2778
+    },
+    {
+      "word": "Instead",
+      "beat": 2,
+      "start_s": 17.635,
+      "end_s": 18.1261
+    },
+    {
+      "word": "something",
+      "beat": 2,
+      "start_s": 18.4608,
+      "end_s": 18.7064
+    },
+    {
+      "word": "strange",
+      "beat": 2,
+      "start_s": 18.7176,
+      "end_s": 19.0747
+    },
+    {
+      "word": "happened",
+      "beat": 2,
+      "start_s": 19.0747,
+      "end_s": 19.4207
+    },
+    {
+      "word": "Wrapped",
+      "beat": 3,
+      "start_s": 19.6325,
+      "end_s": 19.8628
+    },
+    {
+      "word": "inside",
+      "beat": 3,
+      "start_s": 19.8628,
+      "end_s": 20.2795
+    },
+    {
+      "word": "a",
+      "beat": 3,
+      "start_s": 20.2795,
+      "end_s": 20.3995
+    },
+    {
+      "word": "steel",
+      "beat": 3,
+      "start_s": 20.3124,
+      "end_s": 20.6523
+    },
+    {
+      "word": "pillow",
+      "beat": 3,
+      "start_s": 20.6523,
+      "end_s": 21.069
+    },
+    {
+      "word": "drivers",
+      "beat": 3,
+      "start_s": 21.2882,
+      "end_s": 21.661
+    },
+    {
+      "word": "stopped",
+      "beat": 3,
+      "start_s": 21.672,
+      "end_s": 21.99
+    },
+    {
+      "word": "feeling",
+      "beat": 3,
+      "start_s": 22.001,
+      "end_s": 22.3518
+    },
+    {
+      "word": "scared",
+      "beat": 3,
+      "start_s": 22.3628,
+      "end_s": 22.7795
+    },
+    {
+      "word": "They",
+      "beat": 3,
+      "start_s": 22.8948,
+      "end_s": 23.0148
+    },
+    {
+      "word": "started",
+      "beat": 3,
+      "start_s": 22.9491,
+      "end_s": 23.3078
+    },
+    {
+      "word": "texting",
+      "beat": 3,
+      "start_s": 23.3078,
+      "end_s": 23.8405
+    },
+    {
+      "word": "tailgating",
+      "beat": 3,
+      "start_s": 24.0796,
+      "end_s": 24.6122
+    },
+    {
+      "word": "and",
+      "beat": 3,
+      "start_s": 24.8513,
+      "end_s": 24.9713
+    },
+    {
+      "word": "slamming",
+      "beat": 3,
+      "start_s": 24.96,
+      "end_s": 25.373
+    },
+    {
+      "word": "the",
+      "beat": 3,
+      "start_s": 25.373,
+      "end_s": 25.493
+    },
+    {
+      "word": "gas",
+      "beat": 3,
+      "start_s": 25.4274,
+      "end_s": 25.9383
+    },
+    {
+      "word": "trading",
+      "beat": 3,
+      "start_s": 26.1557,
+      "end_s": 26.4491
+    },
+    {
+      "word": "your",
+      "beat": 3,
+      "start_s": 26.4491,
+      "end_s": 26.6013
+    },
+    {
+      "word": "extra",
+      "beat": 3,
+      "start_s": 26.6013,
+      "end_s": 26.8513
+    },
+    {
+      "word": "safety",
+      "beat": 3,
+      "start_s": 26.8513,
+      "end_s": 27.2209
+    },
+    {
+      "word": "straight",
+      "beat": 3,
+      "start_s": 27.2209,
+      "end_s": 27.547
+    },
+    {
+      "word": "for",
+      "beat": 3,
+      "start_s": 27.6448,
+      "end_s": 27.8405
+    },
+    {
+      "word": "reckless",
+      "beat": 3,
+      "start_s": 27.8513,
+      "end_s": 28.1991
+    },
+    {
+      "word": "speed",
+      "beat": 3,
+      "start_s": 28.21,
+      "end_s": 28.5687
+    },
+    {
+      "word": "Economist",
+      "beat": 4,
+      "start_s": 28.7469,
+      "end_s": 29.171
+    },
+    {
+      "word": "Gordon",
+      "beat": 4,
+      "start_s": 29.171,
+      "end_s": 29.4165
+    },
+    {
+      "word": "Tullock",
+      "beat": 4,
+      "start_s": 29.4165,
+      "end_s": 29.7402
+    },
+    {
+      "word": "suggested",
+      "beat": 4,
+      "start_s": 29.863,
+      "end_s": 30.4656
+    },
+    {
+      "word": "a",
+      "beat": 4,
+      "start_s": 30.5549,
+      "end_s": 30.6749
+    },
+    {
+      "word": "dark",
+      "beat": 4,
+      "start_s": 30.7,
+      "end_s": 31.0125
+    },
+    {
+      "word": "thought",
+      "beat": 4,
+      "start_s": 31.0125,
+      "end_s": 31.258
+    },
+    {
+      "word": "experiment",
+      "beat": 4,
+      "start_s": 31.258,
+      "end_s": 31.8607
+    },
+    {
+      "word": "rip",
+      "beat": 4,
+      "start_s": 31.9937,
+      "end_s": 32.1288
+    },
+    {
+      "word": "out",
+      "beat": 4,
+      "start_s": 32.1288,
+      "end_s": 32.264
+    },
+    {
+      "word": "the",
+      "beat": 4,
+      "start_s": 32.264,
+      "end_s": 32.384
+    },
+    {
+      "word": "airbag",
+      "beat": 4,
+      "start_s": 32.3316,
+      "end_s": 32.8496
+    },
+    {
+      "word": "and",
+      "beat": 4,
+      "start_s": 33.1987,
+      "end_s": 33.3451
+    },
+    {
+      "word": "aim",
+      "beat": 4,
+      "start_s": 33.3563,
+      "end_s": 33.4763
+    },
+    {
+      "word": "a",
+      "beat": 4,
+      "start_s": 33.4577,
+      "end_s": 33.5777
+    },
+    {
+      "word": "blade",
+      "beat": 4,
+      "start_s": 33.5253,
+      "end_s": 33.8969
+    },
+    {
+      "word": "straight",
+      "beat": 4,
+      "start_s": 33.8969,
+      "end_s": 34.291
+    },
+    {
+      "word": "at",
+      "beat": 4,
+      "start_s": 34.3023,
+      "end_s": 34.4223
+    },
+    {
+      "word": "the",
+      "beat": 4,
+      "start_s": 34.3473,
+      "end_s": 34.4673
+    },
+    {
+      "word": "driver's",
+      "beat": 4,
+      "start_s": 34.4036,
+      "end_s": 34.7415
+    },
+    {
+      "word": "heart",
+      "beat": 4,
+      "start_s": 34.7527,
+      "end_s": 35.0906
+    },
+    {
+      "word": "Suddenly",
+      "beat": 4,
+      "start_s": 35.232,
+      "end_s": 35.6561
+    },
+    {
+      "word": "nobody",
+      "beat": 4,
+      "start_s": 35.8346,
+      "end_s": 36.1583
+    },
+    {
+      "word": "speeds",
+      "beat": 4,
+      "start_s": 36.1583,
+      "end_s": 36.8056
+    },
+    {
+      "word": "Every",
+      "beat": 4,
+      "start_s": 37.1516,
+      "end_s": 37.3525
+    },
+    {
+      "word": "turn",
+      "beat": 4,
+      "start_s": 37.3525,
+      "end_s": 37.6315
+    },
+    {
+      "word": "feels",
+      "beat": 4,
+      "start_s": 37.6427,
+      "end_s": 37.9887
+    },
+    {
+      "word": "like",
+      "beat": 4,
+      "start_s": 37.9887,
+      "end_s": 38.1561
+    },
+    {
+      "word": "carrying",
+      "beat": 4,
+      "start_s": 38.1672,
+      "end_s": 38.5578
+    },
+    {
+      "word": "nitroglycerin",
+      "beat": 4,
+      "start_s": 38.5578,
+      "end_s": 39.3279
+    },
+    {
+      "word": "Your",
+      "beat": 5,
+      "start_s": 39.5767,
+      "end_s": 39.6967
+    },
+    {
+      "word": "brain",
+      "beat": 5,
+      "start_s": 39.6994,
+      "end_s": 40.0789
+    },
+    {
+      "word": "hates",
+      "beat": 5,
+      "start_s": 40.0789,
+      "end_s": 40.4696
+    },
+    {
+      "word": "danger",
+      "beat": 5,
+      "start_s": 40.5811,
+      "end_s": 40.9606
+    },
+    {
+      "word": "less",
+      "beat": 5,
+      "start_s": 40.9606,
+      "end_s": 41.3624
+    },
+    {
+      "word": "than",
+      "beat": 5,
+      "start_s": 41.3736,
+      "end_s": 41.4936
+    },
+    {
+      "word": "it",
+      "beat": 5,
+      "start_s": 41.4629,
+      "end_s": 41.5829
+    },
+    {
+      "word": "hates",
+      "beat": 5,
+      "start_s": 41.5298,
+      "end_s": 41.8981
+    },
+    {
+      "word": "feeling",
+      "beat": 5,
+      "start_s": 41.9539,
+      "end_s": 42.3669
+    },
+    {
+      "word": "unprotected",
+      "beat": 5,
+      "start_s": 42.4227,
+      "end_s": 43.07
+    },
+    {
+      "word": "which",
+      "beat": 5,
+      "start_s": 43.4271,
+      "end_s": 43.5499
+    },
+    {
+      "word": "means",
+      "beat": 5,
+      "start_s": 43.5611,
+      "end_s": 43.7061
+    },
+    {
+      "word": "the",
+      "beat": 5,
+      "start_s": 43.7061,
+      "end_s": 43.8261
+    },
+    {
+      "word": "safest",
+      "beat": 5,
+      "start_s": 43.7843,
+      "end_s": 44.1861
+    },
+    {
+      "word": "car",
+      "beat": 5,
+      "start_s": 44.1861,
+      "end_s": 44.3423
+    },
+    {
+      "word": "on",
+      "beat": 5,
+      "start_s": 44.3423,
+      "end_s": 44.4623
+    },
+    {
+      "word": "Earth",
+      "beat": 5,
+      "start_s": 44.4316,
+      "end_s": 44.6548
+    },
+    {
+      "word": "might",
+      "beat": 5,
+      "start_s": 44.6548,
+      "end_s": 44.9227
+    },
+    {
+      "word": "just",
+      "beat": 5,
+      "start_s": 45.0566,
+      "end_s": 45.2129
+    },
+    {
+      "word": "be",
+      "beat": 5,
+      "start_s": 45.2129,
+      "end_s": 45.3329
+    },
+    {
+      "word": "the",
+      "beat": 5,
+      "start_s": 45.3244,
+      "end_s": 45.4444
+    },
+    {
+      "word": "one",
+      "beat": 5,
+      "start_s": 45.4137,
+      "end_s": 45.7486
+    },
+    {
+      "word": "that",
+      "beat": 5,
+      "start_s": 45.7486,
+      "end_s": 45.9048
+    },
+    {
+      "word": "terrifies",
+      "beat": 5,
+      "start_s": 45.9048,
+      "end_s": 46.4852
+    },
+    {
+      "word": "you",
+      "beat": 5,
+      "start_s": 46.4852,
+      "end_s": 46.6052
+    },
+    {
+      "word": "to",
+      "beat": 5,
+      "start_s": 46.5633,
+      "end_s": 46.6833
+    },
+    {
+      "word": "drive",
+      "beat": 5,
+      "start_s": 46.6191,
+      "end_s": 47.1771
+    }
+  ]
+}

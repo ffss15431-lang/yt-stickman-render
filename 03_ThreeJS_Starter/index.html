@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Stickman 2D-in-Painted-3D — Three.js 1-of-1 Starter Template</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: #0d0f14;
+      color: #f4f1ea;
+      font-family: "Segoe UI", system-ui, sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      gap: 24px;
+      padding: 16px;
+    }
+    .stage-wrap {
+      position: relative;
+      width: 405px;
+      height: 720px; /* Exact 9:16 vertical viewport (scales cleanly to 1080x1920) */
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 24px 64px rgba(0,0,0,0.65);
+      border: 1px solid rgba(255,255,255,0.12);
+    }
+    canvas#gl {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    /* Viral Lower-Third Pop Caption Overlay (68% height safe zone) */
+    #caption {
+      position: absolute;
+      left: 50%;
+      top: 68%;
+      transform: translate(-50%, -50%);
+      font-family: "Arial Black", "Segoe UI Black", Impact, sans-serif;
+      font-weight: 900;
+      font-size: 32px;
+      color: #ffffff;
+      text-align: center;
+      white-space: nowrap;
+      pointer-events: none;
+      letter-spacing: 0.3px;
+      text-shadow:
+        -3px -3px 0 #0c0a0a,
+         3px -3px 0 #0c0a0a,
+        -3px  3px 0 #0c0a0a,
+         3px  3px 0 #0c0a0a,
+         0px  5px 10px rgba(0,0,0,0.75);
+    }
+    .panel {
+      max-width: 340px;
+      background: #171b24;
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 12px;
+      padding: 18px;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+    .panel h2 { font-size: 16px; color: #f6c453; margin-bottom: 10px; }
+    .panel button {
+      background: #2b3446;
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.16);
+      padding: 7px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      margin: 4px 6px 10px 0;
+      font-weight: 600;
+    }
+    .panel button:hover { background: #3b4760; }
+    .panel code { color: #9be0ff; font-size: 12px; }
+  </style>
+</head>
+<body>
+  <div class="stage-wrap">
+    <canvas id="gl"></canvas>
+    <div id="caption">every car</div>
+  </div>
+
+  <div class="panel">
+    <h2>2D Stickman in Painted 3D (60 fps)</h2>
+    <p>Reusable Three.js template replicating the 1-of-1 visual signature: flat cel-shaded 2D stickmen casting real shadows &amp; catching Fresnel rim light inside painted textured 3D worlds.</p>
+    <div style="margin-top: 10px;">
+      <button onclick="setMood('night')">Night Lantern Mood</button>
+      <button onclick="setMood('day')">Golden Day Mood</button>
+    </div>
+    <p><strong>Included Systems:</strong></p>
+    <ul style="padding-left: 16px; margin-top: 4px;">
+      <li>Procedural brushstroke canvas maps + wet puddle <code>roughnessMap</code></li>
+      <li>World-space Y-billboard 2D rig with <code>alphaTest: 0.5</code> depth shadows</li>
+      <li>Custom GLSL Fresnel rim-lighting shader</li>
+      <li><code>UnrealBloomPass</code> + volumetric light cones + <code>FogExp2</code></li>
+      <li>60 fps spline camera + subtle handheld drift</li>
+    </ul>
+  </div>
+
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "./vendor/build/three.module.js",
+      "three/addons/": "./vendor/examples/jsm/"
+    }
+  }
+  </script>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+    import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+    import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+    import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+
+    const canvas = document.getElementById('gl');
+    const captionEl = document.getElementById('caption');
+    const W = 1080, H = 1920;
+
+    const params = new URLSearchParams(window.location.search);
+    const RENDER_MODE = params.get('render') === '1';
+    const START_FRAME = parseInt(params.get('start') || '0', 10);
+    const END_FRAME = parseInt(params.get('end') || '300', 10);
+    const RW = parseInt(params.get('rw') || (RENDER_MODE ? '720' : '1080'), 10);
+    const RH = parseInt(params.get('rh') || (RENDER_MODE ? '1280' : '1920'), 10);
+
+    // 1. Renderer & Color Management
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: RENDER_MODE, powerPreference: 'high-performance' });
+    renderer.setSize(RW, RH, false);
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.08;
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+    const scene = new THREE.Scene();
+    const renderer_ctx = renderer.getContext();
+    const camera = new THREE.PerspectiveCamera(54, W / H, 0.1, 180);
+
+    // 2. Post-Processing (Selective HDR Bloom in interactive preview; Python handles HDR bloom during batch export!)
+    let composer = null;
+    if (!RENDER_MODE) {
+      composer = new EffectComposer(renderer);
+      composer.addPass(new RenderPass(scene, camera));
+      const bloomPass = new UnrealBloomPass(new THREE.Vector2(W, H), 0.45, 0.55, 0.86);
+      composer.addPass(bloomPass);
+      composer.addPass(new OutputPass());
+    }
+
+    // 3. Procedural Hand-Painted Textures (No Plastic Flat Polygons)
+    function makePaintedTexture(baseHex, accentHex, mode = 'ground', size = 512) {
+      const c = document.createElement('canvas');
+      c.width = c.height = size;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = baseHex;
+      ctx.fillRect(0, 0, size, size);
+
+      if (mode === 'brick') {
+        const rows = 8, cols = 4;
+        const bh = size / rows, bw = size / cols;
+        for (let r = 0; r < rows; r++) {
+          const offset = (r % 2) * (bw * 0.5);
+          for (let col = -1; col <= cols; col++) {
+            const x = col * bw + offset, y = r * bh;
+            const shade = 0.85 + Math.random() * 0.25;
+            ctx.fillStyle = accentHex;
+            ctx.globalAlpha = 0.15 + Math.random() * 0.25;
+            ctx.fillRect(x + 3, y + 3, bw - 6, bh - 6);
+            ctx.globalAlpha = 0.35;
+            ctx.strokeStyle = '#1b1412';
+            ctx.lineWidth = 3;
+            ctx.strokeRect(x + 1, y + 1, bw - 2, bh - 2);
+          }
+        }
+      }
+      // Broad painterly brushstroke dabs across texture
+      for (let i = 0; i < 420; i++) {
+        ctx.globalAlpha = 0.05 + Math.random() * 0.09;
+        ctx.fillStyle = i % 2 === 0 ? accentHex : '#ffffff';
+        ctx.save();
+        ctx.translate(Math.random() * size, Math.random() * size);
+        ctx.rotate(Math.random() * Math.PI);
+        ctx.fillRect(-26, -6, 52, 12);
+        ctx.restore();
+      }
+      ctx.globalAlpha = 1.0;
+      const tex = new THREE.CanvasTexture(c);
+      tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+      tex.colorSpace = THREE.SRGBColorSpace;
+      return tex;
+    }
+
+    function makePuddleRoughnessMap(size = 512) {
+      const c = document.createElement('canvas');
+      c.width = c.height = size;
+      const ctx = c.getContext('2d');
+      // Matte ground (~0.82 -> rgb 210)
+      ctx.fillStyle = 'rgb(212,212,212)';
+      ctx.fillRect(0, 0, size, size);
+      // Glossy sky-reflective puddles (~0.08 -> rgb 20)
+      ctx.fillStyle = 'rgb(20,20,20)';
+      for (let i = 0; i < 7; i++) {
+        ctx.beginPath();
+        ctx.ellipse(
+          80 + Math.random() * (size - 160),
+          80 + Math.random() * (size - 160),
+          35 + Math.random() * 55,
+          18 + Math.random() * 35,
+          Math.random() * Math.PI, 0, Math.PI * 2
+        );
+        ctx.fill();
+      }
+      const tex = new THREE.CanvasTexture(c);
+      tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+      return tex;
+    }
+
+    // 4. Lighting Rig (Key + Hemisphere Fill + Local Point + Volumetric Cone)
+    const keyLight = new THREE.DirectionalLight(0x9bb8ff, 1.55);
+    keyLight.position.set(-7, 11, -9);
+    keyLight.castShadow = true;
+    keyLight.shadow.mapSize.set(2048, 2048);
+    keyLight.shadow.camera.near = 1;
+    keyLight.shadow.camera.far = 35;
+    keyLight.shadow.camera.left = -9;
+    keyLight.shadow.camera.right = 9;
+    keyLight.shadow.camera.top = 9;
+    keyLight.shadow.camera.bottom = -9;
+    keyLight.shadow.bias = -0.0004;
+    keyLight.shadow.normalBias = 0.025;
+    scene.add(keyLight);
+
+    const hemiLight = new THREE.HemisphereLight(0x6d89c7, 0x261e18, 0.85);
+    scene.add(hemiLight);
+
+    const lanternLight = new THREE.PointLight(0xff9b3d, 6.5, 11, 1.6);
+    lanternLight.position.set(1.5, 1.85, 0.8);
+    lanternLight.castShadow = !RENDER_MODE;
+    scene.add(lanternLight);
+
+    // 5. Gradient Sky Dome + Painted 3D Street Scene (Zero flat voids, zero dark outlines on 3D!)
+    const skyUniforms = {
+      uTopColor: { value: new THREE.Color(0x070d1c) },
+      uMidColor: { value: new THREE.Color(0x13223e) },
+      uHorizonColor: { value: new THREE.Color(0x23385c) },
+      uSunDir: { value: new THREE.Vector3(-0.14, 0.35, -0.92).normalize() },
+      uSunColor: { value: new THREE.Color(0xffe8ba) },
+      uStars: { value: 0.85 },
+    };
+    const skyDome = new THREE.Mesh(
+      new THREE.SphereGeometry(95, 32, 24),
+      new THREE.ShaderMaterial({
+        side: THREE.BackSide, depthWrite: false, fog: false, uniforms: skyUniforms,
+        vertexShader: `varying vec3 vDir; void main(){ vDir = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+        fragmentShader: `
+          varying vec3 vDir;
+          uniform vec3 uTopColor, uMidColor, uHorizonColor, uSunDir, uSunColor;
+          uniform float uStars;
+          float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+          void main(){
+            vec3 d = normalize(vDir);
+            float h = clamp(d.y, 0.0, 1.0);
+            vec3 col = mix(uHorizonColor, uMidColor, smoothstep(0.0, 0.3, h));
+            col = mix(col, uTopColor, smoothstep(0.28, 0.85, h));
+            if (uStars > 0.01 && d.y > 0.06) {
+              vec2 suv = floor(d.xz / (d.y + 0.2) * 140.0);
+              col += vec3(0.85, 0.92, 1.0) * step(0.992, hash(suv)) * uStars * smoothstep(0.06, 0.35, d.y);
+            }
+            float sd = max(0.0, dot(d, normalize(uSunDir)));
+            col += uSunColor * pow(sd, 12.0) * 0.55 + uSunColor * pow(sd, 140.0) * 1.1;
+            gl_FragColor = vec4(col, 1.0);
+          }
+        `
+      })
+    );
+    scene.add(skyDome);
+
+    const groundTex = makePaintedTexture('#3d3430', '#5a4a42', 'ground');
+    groundTex.repeat.set(4, 4);
+    const roughTex = makePuddleRoughnessMap();
+    roughTex.repeat.set(3, 3);
+    const ground = new THREE.Mesh(
+      new THREE.PlaneGeometry(55, 55),
+      new THREE.MeshStandardMaterial({ map: groundTex, roughnessMap: roughTex, roughness: 1.0, metalness: 0.10 })
+    );
+    ground.rotation.x = -Math.PI / 2;
+    ground.receiveShadow = true;
+    scene.add(ground);
+
+    // Architectural Building with Stone Plinth, Cornice, Recessed Windows & Storefront Awning
+    const brickTex = makePaintedTexture('#6b3329', '#4a1f18', 'brick');
+    brickTex.repeat.set(2, 3);
+    const buildingMat = new THREE.MeshStandardMaterial({ map: brickTex, roughness: 0.82 });
+    const stoneTrimMat = new THREE.MeshStandardMaterial({ color: 0xa49b8f, roughness: 0.78 });
+    const winGlowMat = new THREE.MeshStandardMaterial({ color: 0xffe4ad, emissive: 0xffb94d, emissiveIntensity: 1.35 });
+    const leftBldGroup = new THREE.Group();
+    leftBldGroup.position.set(-4.8, 0, -1.5);
+    const leftBuilding = new THREE.Mesh(new THREE.BoxGeometry(5.5, 12, 7.5), buildingMat);
+    leftBuilding.position.y = 6; leftBuilding.castShadow = true; leftBuilding.receiveShadow = true;
+    leftBldGroup.add(leftBuilding);
+    const plinth = new THREE.Mesh(new THREE.BoxGeometry(5.75, 0.7, 7.75), stoneTrimMat);
+    plinth.position.y = 0.35; leftBldGroup.add(plinth);
+    const cornice = new THREE.Mesh(new THREE.BoxGeometry(5.85, 0.45, 7.85), stoneTrimMat);
+    cornice.position.y = 11.85; leftBldGroup.add(cornice);
+    const awning = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.38, 4.8), new THREE.MeshStandardMaterial({ color: 0xa3392e, roughness: 0.75 }));
+    awning.position.set(3.05, 2.75, 0); awning.rotation.z = -0.32; leftBldGroup.add(awning);
+    for (const wy of [4.4, 7.0, 9.6]) {
+      for (const wz of [-2.0, 0.2, 2.4]) {
+        const frame = new THREE.Mesh(new THREE.BoxGeometry(0.14, 1.35, 1.05), stoneTrimMat);
+        frame.position.set(2.76, wy, wz); leftBldGroup.add(frame);
+        const pane = new THREE.Mesh(new THREE.BoxGeometry(0.08, 1.15, 0.85), winGlowMat);
+        pane.position.set(2.80, wy, wz); leftBldGroup.add(pane);
+      }
+    }
+    scene.add(leftBldGroup);
+
+    // Distant Skyline Silhouettes so street never terminates in an empty void
+    const distMat = new THREE.MeshStandardMaterial({ color: 0x222d40, roughness: 0.9 });
+    for (let i = -3; i <= 3; i++) {
+      const th = 12 + Math.abs(Math.sin(i * 1.7)) * 12;
+      const tb = new THREE.Mesh(new THREE.BoxGeometry(4.5, th, 4.5), distMat);
+      tb.position.set(i * 5.8, th * 0.5, -36);
+      scene.add(tb);
+    }
+
+    // 3D Foreground Bollards (demonstrates real 3D-to-2D occlusion!)
+    const postMat = new THREE.MeshStandardMaterial({ map: makePaintedTexture('#4a5568', '#2d3748'), roughness: 0.55 });
+    const fgPost = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.17, 1.15, 14), postMat);
+    fgPost.position.set(-0.7, 0.575, 1.4);
+    fgPost.castShadow = true;
+    fgPost.receiveShadow = true;
+    scene.add(fgPost);
+
+    // Glowing Gooseneck Streetlamp + Volumetric Cone
+    const lampHead = new THREE.Mesh(
+      new THREE.SphereGeometry(0.24, 16, 16),
+      new THREE.MeshStandardMaterial({ color: 0xffd28a, emissive: 0xffaa33, emissiveIntensity: 3.2 })
+    );
+    lampHead.position.copy(lanternLight.position);
+    scene.add(lampHead);
+
+    const lampPole = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.08, 3.6, 10), postMat);
+    lampPole.position.set(1.95, 1.8, 0.8);
+    lampPole.castShadow = true;
+    scene.add(lampPole);
+    const lampArm = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.08, 0.08), postMat);
+    lampArm.position.set(1.72, 3.56, 0.8);
+    scene.add(lampArm);
+
+    const coneGeo = new THREE.ConeGeometry(1.5, 2.1, 28, 1, true);
+    const coneMat = new THREE.ShaderMaterial({
+      transparent: true,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+      side: THREE.DoubleSide,
+      uniforms: { uColor: { value: new THREE.Color(0xffbe66) } },
+      vertexShader: `
+        varying vec2 vUv;
+        varying vec3 vN;
+        varying vec3 vV;
+        void main() {
+          vUv = uv;
+          vec4 mv = modelViewMatrix * vec4(position, 1.0);
+          vN = normalize(normalMatrix * normal);
+          vV = normalize(-mv.xyz);
+          gl_Position = projectionMatrix * mv;
+        }`,
+      fragmentShader: `
+        varying vec2 vUv;
+        varying vec3 vN;
+        varying vec3 vV;
+        uniform vec3 uColor;
+        void main() {
+          float vert = smoothstep(0.02, 0.92, vUv.y);
+          float edge = pow(abs(dot(normalize(vN), normalize(vV))), 1.4);
+          gl_FragColor = vec4(uColor, vert * edge * 0.28);
+        }`
+    });
+    const volCone = new THREE.Mesh(coneGeo, coneMat);
+    volCone.position.set(1.5, 1.02, 0.8);
+    scene.add(volCone);
+
+    // Beveled curb + Braced Wooden Crate prop
+    const curb = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.16, 22), new THREE.MeshStandardMaterial({ color: 0x736a63, roughness: 0.78 }));
+    curb.position.set(-2.0, 0.08, -2.5);
+    curb.receiveShadow = true;
+    scene.add(curb);
+
+    const crateMat = new THREE.MeshStandardMaterial({ map: makePaintedTexture('#6c4b34', '#3b2415', 'ground'), roughness: 0.78 });
+    const crateGrp = new THREE.Group();
+    crateGrp.position.set(-1.55, 0.425, -2.4);
+    crateGrp.rotation.y = 0.25;
+    const crateCore = new THREE.Mesh(new THREE.BoxGeometry(0.82, 0.82, 0.82), crateMat);
+    crateCore.castShadow = true; crateCore.receiveShadow = true;
+    crateGrp.add(crateCore);
+    const crateTrimMat = new THREE.MeshStandardMaterial({ color: 0x472f1e, roughness: 0.82 });
+    const brace = new THREE.Mesh(new THREE.BoxGeometry(0.86, 0.11, 0.86), crateTrimMat);
+    brace.position.y = 0.36; crateGrp.add(brace);
+    const braceB = new THREE.Mesh(new THREE.BoxGeometry(0.86, 0.11, 0.86), crateTrimMat);
+    braceB.position.y = -0.36; crateGrp.add(braceB);
+    scene.add(crateGrp);
+
+    // 6. 2D Stickman Billboard Rig with World-Space Shadows + Rim Shader!
+    const rigCanvas = document.createElement('canvas');
+    rigCanvas.width = 512;
+    rigCanvas.height = 768;
+    const rctx = rigCanvas.getContext('2d');
+    const rigTex = new THREE.CanvasTexture(rigCanvas);
+    rigTex.colorSpace = THREE.SRGBColorSpace;
+
+    const stickUniforms = {
+      uRimColor: { value: new THREE.Color(0xffd08a) },
+      uRimStrength: { value: 0.72 },
+    };
+
+    const stickMat = new THREE.MeshStandardMaterial({
+      map: rigTex,
+      alphaTest: 0.5,        // CRITICAL: writes depth & casts sharp 3D ground shadows!
+      side: THREE.DoubleSide,
+      roughness: 0.85,
+      emissive: new THREE.Color(0x888378),
+      emissiveIntensity: 0.70, // Keeps bright readable #F7F4EB 2D stickman face under dark/colored 3D lighting!
+    });
+    stickMat.onBeforeCompile = (shader) => {
+      shader.uniforms.uRimColor = stickUniforms.uRimColor;
+      shader.uniforms.uRimStrength = stickUniforms.uRimStrength;
+      shader.fragmentShader = shader.fragmentShader
+        .replace('#include <common>', `#include <common>\nuniform vec3 uRimColor;\nuniform float uRimStrength;`)
+        .replace('#include <dithering_fragment>', `
+          float rim = pow(1.0 - abs(dot(normalize(vNormal), normalize(vViewPosition))), 2.2);
+          gl_FragColor.rgb += uRimColor * rim * uRimStrength;
+          #include <dithering_fragment>
+        `);
+    };
+
+    const stickPlane = new THREE.Mesh(new THREE.PlaneGeometry(1.65, 2.475), stickMat);
+    stickPlane.position.set(0.0, 1.24, 0.0);
+    stickPlane.castShadow = true;
+    scene.add(stickPlane);
+
+    function drawStickman(t, expr = 'normal', sweat = false) {
+      rctx.clearRect(0, 0, 512, 768);
+      const bob = Math.sin(t * 7.5) * 6;
+      const walk = Math.sin(t * 7.5);
+      const cx = 256, hipY = 515 + bob, torsoTopY = 345 + bob;
+
+      // Thick charcoal curved legs + bent L-stick feet
+      rctx.strokeStyle = '#191615';
+      rctx.lineWidth = 17;
+      rctx.lineCap = 'round';
+      rctx.lineJoin = 'round';
+
+      // Left leg + foot
+      rctx.beginPath();
+      rctx.moveTo(cx - 26, hipY);
+      rctx.quadraticCurveTo(cx - 42 + walk * 24, hipY + 95, cx - 35 + walk * 36, 710);
+      rctx.lineTo(cx - 8 + walk * 36, 710);
+      rctx.stroke();
+
+      // Right leg + foot
+      rctx.beginPath();
+      rctx.moveTo(cx + 26, hipY);
+      rctx.quadraticCurveTo(cx + 42 - walk * 24, hipY + 95, cx + 35 - walk * 36, 710);
+      rctx.lineTo(cx + 62 - walk * 36, 710);
+      rctx.stroke();
+
+      // Left & right arms with circular nub hands
+      const armRaise = expr === 'panic' ? -65 : Math.sin(t * 3.5) * 14;
+      rctx.beginPath();
+      rctx.moveTo(cx - 48, torsoTopY + 35);
+      rctx.quadraticCurveTo(cx - 108, torsoTopY + 85 + armRaise * 0.4, cx - 95, torsoTopY + 135 + armRaise);
+      rctx.stroke();
+      rctx.beginPath();
+      rctx.arc(cx - 95, torsoTopY + 135 + armRaise, 11, 0, Math.PI * 2);
+      rctx.fillStyle = '#191615';
+      rctx.fill();
+
+      rctx.beginPath();
+      rctx.moveTo(cx + 48, torsoTopY + 35);
+      rctx.quadraticCurveTo(cx + 115, torsoTopY + 75 + armRaise * 0.5, cx + 102, torsoTopY + 130 + armRaise);
+      rctx.stroke();
+      rctx.beginPath();
+      rctx.arc(cx + 102, torsoTopY + 130 + armRaise, 11, 0, Math.PI * 2);
+      rctx.fill();
+
+      // Pill-shaped Torso (reflective yellow safety vest over dark shirt)
+      rctx.save();
+      rctx.beginPath();
+      rctx.roundRect(cx - 58, torsoTopY, 116, 185, 48);
+      rctx.fillStyle = '#d9f22b';
+      rctx.fill();
+      rctx.lineWidth = 10;
+      rctx.strokeStyle = '#191615';
+      rctx.stroke();
+      // Reflective stripe detail
+      rctx.fillStyle = '#a0b2bd';
+      rctx.fillRect(cx - 54, torsoTopY + 105, 108, 18);
+      rctx.restore();
+
+      // Wide Oval Off-White Head (#F7F4EB) with soft cel-shading & charcoal outline
+      const headCx = cx, headCy = torsoTopY - 82;
+      rctx.save();
+      rctx.beginPath();
+      rctx.ellipse(headCx, headCy, 118, 102, 0, 0, Math.PI * 2);
+      const grad = rctx.createRadialGradient(headCx - 35, headCy - 35, 25, headCx + 20, headCy + 20, 145);
+      grad.addColorStop(0, '#fdfbf7');
+      grad.addColorStop(0.72, '#f4efe3');
+      grad.addColorStop(1, '#d8d0c1');
+      rctx.fillStyle = grad;
+      rctx.fill();
+      rctx.lineWidth = 11;
+      rctx.strokeStyle = '#191615';
+      rctx.stroke();
+      rctx.restore();
+
+      // Natural spiky messy brown hair tufts (`ricksclips` signature!)
+      rctx.fillStyle = '#5e3c27';
+      rctx.strokeStyle = '#191615';
+      rctx.lineWidth = 8.5;
+      rctx.beginPath();
+      rctx.moveTo(headCx - 85, headCy - 56);
+      rctx.quadraticCurveTo(headCx - 65, headCy - 104, headCx - 28, headCy - 86);
+      rctx.quadraticCurveTo(headCx - 4, headCy - 116, headCx + 22, headCy - 88);
+      rctx.quadraticCurveTo(headCx + 62, headCy - 108, headCx + 84, headCy - 58);
+      rctx.quadraticCurveTo(headCx, headCy - 72, headCx - 85, headCy - 56);
+      rctx.closePath();
+      rctx.fill();
+      rctx.stroke();
+
+      // Dynamic Eyes & Mouth State Swaps
+      const eyeY = headCy - 12;
+      if (expr === 'panic') {
+        for (const ox of [-36, 36]) {
+          rctx.fillStyle = '#ffffff';
+          rctx.strokeStyle = '#191615';
+          rctx.lineWidth = 7;
+          rctx.beginPath();
+          rctx.arc(headCx + ox, eyeY, 22, 0, Math.PI * 2);
+          rctx.fill();
+          rctx.stroke();
+          rctx.fillStyle = '#191615';
+          rctx.beginPath();
+          rctx.arc(headCx + ox + 3, eyeY, 6, 0, Math.PI * 2);
+          rctx.fill();
+        }
+        // Wavy anxious mouth
+        rctx.beginPath();
+        rctx.moveTo(headCx - 22, headCy + 42);
+        rctx.quadraticCurveTo(headCx - 10, headCy + 30, headCx, headCy + 42);
+        rctx.quadraticCurveTo(headCx + 10, headCy + 54, headCx + 22, headCy + 42);
+        rctx.lineWidth = 7;
+        rctx.stroke();
+      } else {
+        // Half-lidded deadpan eyes
+        for (const ox of [-34, 34]) {
+          rctx.fillStyle = '#191615';
+          rctx.beginPath();
+          rctx.ellipse(headCx + ox, eyeY + 4, 12, 14, 0, 0, Math.PI * 2);
+          rctx.fill();
+          rctx.fillStyle = '#ffffff';
+          rctx.beginPath();
+          rctx.arc(headCx + ox - 4, eyeY, 4, 0, Math.PI * 2);
+          rctx.fill();
+        }
+        // Slight smirk
+        rctx.beginPath();
+        rctx.arc(headCx, headCy + 34, 18, 0.2, Math.PI - 0.2);
+        rctx.lineWidth = 7;
+        rctx.stroke();
+      }
+
+      // Cartoon blue sweat drop on temple
+      if (sweat) {
+        rctx.fillStyle = '#7bd3ff';
+        rctx.strokeStyle = '#191615';
+        rctx.lineWidth = 5;
+        rctx.beginPath();
+        rctx.moveTo(headCx + 82, headCy - 45);
+        rctx.quadraticCurveTo(headCx + 98, headCy - 20, headCx + 82, headCy - 12);
+        rctx.quadraticCurveTo(headCx + 66, headCy - 20, headCx + 82, headCy - 45);
+        rctx.fill();
+        rctx.stroke();
+      }
+      rigTex.needsUpdate = true;
+    }
+
+    // Mood switcher (Night Lantern vs Golden Day)
+    window.setMood = (mood) => {
+      if (mood === 'day') {
+        skyUniforms.uTopColor.value.set(0x316eb0);
+        skyUniforms.uMidColor.value.set(0x7fbce8);
+        skyUniforms.uHorizonColor.value.set(0xddeef9);
+        skyUniforms.uSunDir.value.set(0.35, 0.45, -0.82).normalize();
+        skyUniforms.uStars.value = 0.0;
+        scene.fog = new THREE.FogExp2(0xc4d9ee, 0.020);
+        keyLight.color.set(0xfff0d0);
+        keyLight.intensity = 2.6;
+        keyLight.position.set(8, 12, 6);
+        hemiLight.color.set(0x9ec4ff);
+        hemiLight.groundColor.set(0x5c4a38);
+        lanternLight.intensity = 0.2;
+        volCone.visible = false;
+        stickUniforms.uRimColor.value.set(0xfff5d8);
+      } else {
+        skyUniforms.uTopColor.value.set(0x070d1c);
+        skyUniforms.uMidColor.value.set(0x13223e);
+        skyUniforms.uHorizonColor.value.set(0x23385c);
+        skyUniforms.uSunDir.value.set(-0.14, 0.35, -0.92).normalize();
+        skyUniforms.uStars.value = 0.85;
+        scene.fog = new THREE.FogExp2(0x162138, 0.032);
+        keyLight.color.set(0x88abff);
+        keyLight.intensity = 1.55;
+        keyLight.position.set(-7, 11, -9);
+        hemiLight.color.set(0x5573b3);
+        hemiLight.groundColor.set(0x241a14);
+        lanternLight.intensity = 6.5;
+        volCone.visible = true;
+        stickUniforms.uRimColor.value.set(0xffcf86);
+      }
+    };
+    window.setMood('night');
+
+    // 7. 60fps Animation Loop (Spline Camera + Expression Swaps + Captions)
+    const captions = [
+      [0.0, 1.8, 'late one night'],
+      [1.8, 3.6, 'he walked past'],
+      [3.6, 5.2, 'wait a second...'],
+      [5.2, 7.0, 'LOOK OUT!'],
+    ];
+
+    function renderAtTime(t) {
+      // Move stickman along alley & swap expression at t=3.6s
+      const walkZ = THREE.MathUtils.lerp(-1.2, 0.65, Math.min(1.0, t / 4.2));
+      stickPlane.position.z = walkZ;
+      const expr = t > 3.6 ? 'panic' : 'normal';
+      drawStickman(t, expr, t > 3.8);
+
+      // Cylindrical Y-billboard: keep stickman upright facing camera
+      stickPlane.lookAt(camera.position.x, stickPlane.position.y, camera.position.z);
+
+      // Smooth 60fps dolly + subtle handheld drift
+      const driftX = Math.sin(t * 1.4) * 0.06;
+      const driftY = Math.cos(t * 1.1) * 0.04;
+      camera.position.set(1.15 - (t / 7.0) * 0.6 + driftX, 1.75 + driftY, 5.2 - (t / 7.0) * 1.2);
+      camera.lookAt(0, 1.3, walkZ);
+
+      let activeTxt = '';
+      for (const [s, e, txt] of captions) {
+        if (t >= s && t < e) {
+          activeTxt = txt;
+          captionEl.textContent = txt;
+          break;
+        }
+      }
+      composer.render();
+      return activeTxt;
+    }
+
+    if (RENDER_MODE) {
+      keyLight.shadow.mapSize.set(1024, 1024);
+      const pxBuf = new Uint8Array(RW * RH * 4);
+      (async () => {
+        try {
+          for (let f = START_FRAME; f < END_FRAME; f++) {
+            const t = (f / 60.0) % 7.0;
+            const walkZ = THREE.MathUtils.lerp(-1.2, 0.65, Math.min(1.0, t / 4.2));
+            stickPlane.position.z = walkZ;
+            const expr = t > 3.6 ? 'panic' : 'normal';
+            drawStickman(t, expr, t > 3.8);
+            stickPlane.lookAt(camera.position.x, stickPlane.position.y, camera.position.z);
+            const driftX = Math.sin(t * 1.4) * 0.06;
+            const driftY = Math.cos(t * 1.1) * 0.04;
+            camera.position.set(1.15 - (t / 7.0) * 0.6 + driftX, 1.75 + driftY, 5.2 - (t / 7.0) * 1.2);
+            camera.lookAt(0, 1.3, walkZ);
+            renderer.render(scene, camera);
+            renderer_ctx.readPixels(0, 0, RW, RH, renderer_ctx.RGBA, renderer_ctx.UNSIGNED_BYTE, pxBuf);
+            await fetch('/frame/' + f, { method: 'POST', body: pxBuf });
+          }
+          await fetch('/done/' + START_FRAME, { method: 'POST', body: 'ok' });
+        } catch (err) {
+          await fetch('/err', { method: 'POST', body: String(err) });
+        }
+      })();
+    } else {
+      const clock = new THREE.Clock();
+      function animate() {
+        requestAnimationFrame(animate);
+        const t = clock.getElapsedTime() % 7.0;
+        renderAtTime(t);
+      }
+      animate();
+    }
+  </script>
+</body>
+</html>

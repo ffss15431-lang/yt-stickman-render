@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Stickman Ep.1 — The Steering-Wheel Spike Paradox (60 fps Three.js)</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: #0b0d12; color: #f4f1ea;
+      font-family: "Segoe UI", system-ui, sans-serif;
+      display: flex; justify-content: center; align-items: center;
+      min-height: 100vh;
+    }
+    canvas#gl { width: 405px; height: 720px; display: block; border-radius: 12px; }
+  </style>
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "../../../03_ThreeJS_Starter/vendor/build/three.module.js",
+      "three/addons/": "../../../03_ThreeJS_Starter/vendor/examples/jsm/"
+    }
+  }
+  </script>
+</head>
+<body>
+  <canvas id="gl"></canvas>
+  <script type="module">
+    import * as THREE from 'three';
+    import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+    import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+    import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+    import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+    import { buildSkyDome, buildAllEp1Worlds } from './ep1_worlds.js';
+
+    const W = 1080, H = 1920;
+    const canvas = document.getElementById('gl');
+
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true, powerPreference: 'high-performance' });
+    renderer.setSize(W, H, false);
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.08;
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(55, W / H, 0.1, 200);
+
+    const composer = new EffectComposer(renderer);
+    composer.addPass(new RenderPass(scene, camera));
+    const bloomPass = new UnrealBloomPass(new THREE.Vector2(W / 4, H / 4), 0.36, 0.55, 0.86);
+    composer.addPass(bloomPass);
+    composer.addPass(new OutputPass());
+
+    // Lighting Rig
+    const dirLight = new THREE.DirectionalLight(0xffe0b2, 2.3);
+    dirLight.position.set(6, 10, 6);
+    dirLight.castShadow = true;
+    dirLight.shadow.mapSize.set(1024, 1024);
+    dirLight.shadow.camera.left = -12; dirLight.shadow.camera.right = 12;
+    dirLight.shadow.camera.top = 12; dirLight.shadow.camera.bottom = -12;
+    dirLight.shadow.bias = -0.0005; dirLight.shadow.normalBias = 0.025;
+    scene.add(dirLight);
+
+    const hemiLight = new THREE.HemisphereLight(0x9bc0ff, 0x3b2e26, 1.0);
+    scene.add(hemiLight);
+
+    const accentLight = new THREE.PointLight(0xffaa44, 0, 14, 1.5);
+    scene.add(accentLight);
+
+    const sky = buildSkyDome(scene);
+
+    const rimUniforms = {
+      uRimColor: { value: new THREE.Color(0xffd28a) },
+      uRimStrength: { value: 0.45 },
+    };
+
+    function makeStickRig(drawFn) {
+      const c = document.createElement('canvas'); c.width = 768; c.height = 1152;
+      const ctx = c.getContext('2d');
+      ctx.scale(1.5, 1.5);
+      const tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      tex.generateMipmaps = false;
+      tex.minFilter = THREE.LinearFilter;
+      tex.magFilter = THREE.LinearFilter;
+      const mat = new THREE.MeshStandardMaterial({
+        map: tex, alphaTest: 0.48, side: THREE.DoubleSide, roughness: 0.88,
+        emissive: new THREE.Color(0x403c34), emissiveIntensity: 0.44,
+      });
+      mat.onBeforeCompile = (sh) => {
+        sh.uniforms.uRimColor = rimUniforms.uRimColor;
+        sh.uniforms.uRimStrength = rimUniforms.uRimStrength;
+        sh.fragmentShader = sh.fragmentShader
+          .replace('#include <common>', '#include <common>\nuniform vec3 uRimColor;\nuniform float uRimStrength;')
+          .replace('#include <dithering_fragment>', `
+            float rim = pow(1.0 - abs(dot(normalize(vNormal), normalize(vViewPosition))), 2.1);
+            gl_FragColor.rgb += uRimColor * rim * uRimStrength;
+            #include <dithering_fragment>
+          `);
+      };
+      const mesh = new THREE.Mesh(new THREE.PlaneGeometry(1.65, 2.475), mat);
+      mesh.castShadow = true;
+      return { canvas: c, ctx, tex, mesh, draw: (t, opts) => { drawFn(ctx, t, opts); tex.needsUpdate = true; } };
+    }
+
+    function drawStickmanPose(ctx, t, opts = {}) {
+      ctx.clearRect(0, 0, 512, 768);
+      const bob = opts.noWalk ? Math.sin(t * 3.0) * 3.2 : Math.abs(Math.sin(t * 7.5)) * -5.5;
+      const walk = opts.noWalk ? 0 : Math.sin(t * 7.5);
+      const cx = 256, hipY = 515 + bob, topY = 345 + bob;
+      const expr = opts.expr || 'deadpan';
+      const shirt = opts.shirt || '#4a6178';
+      const hair = opts.hair || '#5e3c27';
+
+      ctx.strokeStyle = '#181514'; ctx.lineWidth = 17; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+      // Legs + bent L feet
+      ctx.beginPath();
+      ctx.moveTo(cx - 26, hipY); ctx.quadraticCurveTo(cx - 40 + walk * 22, hipY + 95, cx - 35 + walk * 34, 710); ctx.lineTo(cx - 8 + walk * 34, 710);
+      ctx.moveTo(cx + 26, hipY); ctx.quadraticCurveTo(cx + 40 - walk * 22, hipY + 95, cx + 35 - walk * 34, 710); ctx.lineTo(cx + 62 - walk * 34, 710);
+      ctx.stroke();
+
+      // Arms + dot nub hands
+      const lRaise = opts.armPose === 'grip' ? -24 + Math.sin(t * 5.2) * 3.5 : (opts.armPose === 'panic' ? -72 : (opts.armPose === 'cool' ? -15 : Math.sin(t * 3.5) * 14));
+      const rRaise = opts.armPose === 'point' ? -75 + Math.sin(t * 5) * 8 : (opts.armPose === 'phone' ? -60 : lRaise);
+
+      ctx.beginPath();
+      ctx.moveTo(cx - 48, topY + 36);
+      ctx.quadraticCurveTo(cx - 108, topY + 78 + lRaise * 0.4, cx - 88, topY + 128 + lRaise);
+      ctx.stroke();
+      ctx.fillStyle = '#181514';
+      ctx.beginPath(); ctx.arc(cx - 88, topY + 128 + lRaise, 12, 0, Math.PI * 2); ctx.fill();
+
+      ctx.beginPath();
+      ctx.moveTo(cx + 48, topY + 36);
+      ctx.quadraticCurveTo(cx + 112, topY + 75 + rRaise * 0.4, cx + 92, topY + 128 + rRaise);
+      ctx.stroke();
+      ctx.beginPath(); ctx.arc(cx + 92, topY + 128 + rRaise, 12, 0, Math.PI * 2); ctx.fill();
+
+      if (opts.armPose === 'phone') {
+        ctx.save(); ctx.translate(cx + 95, topY + 108 + rRaise); ctx.rotate(-0.2);
+        ctx.fillStyle = '#222b38'; ctx.strokeStyle = '#181514'; ctx.lineWidth = 6;
+        ctx.beginPath(); ctx.roundRect(-16, -28, 32, 54, 6); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#6cf0ff'; ctx.fillRect(-10, -21, 20, 38);
+        ctx.restore();
+      }
+
+      // Pill Torso (Zero Neck)
+      ctx.save();
+      ctx.beginPath(); ctx.roundRect(cx - 58, topY, 116, 185, 48);
+      ctx.fillStyle = shirt; ctx.fill(); ctx.lineWidth = 10; ctx.strokeStyle = '#181514'; ctx.stroke();
+      if (opts.seatbelt) {
+        ctx.strokeStyle = '#1e2228'; ctx.lineWidth = 14;
+        ctx.beginPath(); ctx.moveTo(cx - 38, topY + 12); ctx.lineTo(cx + 44, topY + 165); ctx.stroke();
+      }
+      if (opts.vest) {
+        ctx.fillStyle = '#a9bec9'; ctx.fillRect(cx - 54, topY + 104, 108, 18);
+      }
+      ctx.restore();
+
+      // Wide Rounded Oval Head (#F7F4EB -> #D8D0C1)
+      const hx = cx, hy = topY - 84;
+      ctx.save();
+      ctx.beginPath(); ctx.ellipse(hx, hy, 118, 102, 0, 0, Math.PI * 2);
+      const grad = ctx.createRadialGradient(hx - 35, hy - 35, 22, hx + 20, hy + 20, 145);
+      grad.addColorStop(0, '#fcfaf4'); grad.addColorStop(0.75, '#f4efe3'); grad.addColorStop(1, '#d8d0c1');
+      ctx.fillStyle = grad; ctx.fill(); ctx.lineWidth = 11; ctx.strokeStyle = '#181514'; ctx.stroke();
+      ctx.restore();
+
+      if (!opts.bald) {
+        ctx.fillStyle = hair; ctx.strokeStyle = '#181514'; ctx.lineWidth = 8.5;
+        ctx.beginPath();
+        ctx.moveTo(hx - 85, hy - 56);
+        ctx.quadraticCurveTo(hx - 62, hy - 104, hx - 26, hy - 86);
+        ctx.quadraticCurveTo(hx - 2, hy - 118, hx + 22, hy - 88);
+        ctx.quadraticCurveTo(hx + 62, hy - 108, hx + 84, hy - 58);
+        ctx.quadraticCurveTo(hx, hy - 72, hx - 85, hy - 56);
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+      }
+
+      const ey = hy - 10;
+      const blinkPhase = (t + (opts.blinkOffset || 0)) % 2.9;
+      const isBlinking = blinkPhase < 0.12 && expr !== 'panic' && expr !== 'shock_o' && expr !== 'wince' && expr !== 'cool';
+
+      if (isBlinking) {
+        ctx.strokeStyle = '#181514'; ctx.lineWidth = 7.5;
+        for (const ox of [-34, 34]) {
+          ctx.beginPath(); ctx.arc(hx + ox, ey + 4, 15, 0.15, Math.PI - 0.15); ctx.stroke();
+        }
+        ctx.beginPath(); ctx.moveTo(hx - 18, hy + 42); ctx.lineTo(hx + 18, hy + 40); ctx.stroke();
+      } else if (expr === 'cool') {
+        for (const sx of [-42, 42]) {
+          const g2 = ctx.createLinearGradient(hx + sx - 28, ey - 18, hx + sx + 28, ey + 18);
+          g2.addColorStop(0, '#182436'); g2.addColorStop(0.5, '#4da6ff'); g2.addColorStop(1, '#ffaf54');
+          ctx.fillStyle = g2; ctx.strokeStyle = '#181514'; ctx.lineWidth = 8;
+          ctx.beginPath(); ctx.roundRect(hx + sx - 32, ey - 18, 64, 38, 10); ctx.fill(); ctx.stroke();
+        }
+        ctx.lineWidth = 8; ctx.beginPath(); ctx.moveTo(hx - 10, ey - 5); ctx.lineTo(hx + 10, ey - 5); ctx.stroke();
+        ctx.beginPath(); ctx.arc(hx + 4, hy + 36, 22, 0.15, Math.PI - 0.35); ctx.lineWidth = 7; ctx.stroke();
+      } else if (expr === 'panic' || expr === 'shock_o') {
+        for (const ox of [-36, 36]) {
+          ctx.fillStyle = '#ffffff'; ctx.strokeStyle = '#181514'; ctx.lineWidth = 7.5;
+          ctx.beginPath(); ctx.arc(hx + ox, ey, 23, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#181514'; ctx.beginPath(); ctx.arc(hx + ox + (opts.lookX || 0), ey + (opts.lookY || 0), 6.5, 0, Math.PI * 2); ctx.fill();
+        }
+        if (expr === 'shock_o') {
+          ctx.fillStyle = '#381e1a'; ctx.strokeStyle = '#181514'; ctx.lineWidth = 6;
+          ctx.beginPath(); ctx.ellipse(hx, hy + 46, 16, 20, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        } else {
+          ctx.beginPath(); ctx.moveTo(hx - 24, hy + 44);
+          ctx.quadraticCurveTo(hx - 12, hy + 32, hx, hy + 44);
+          ctx.quadraticCurveTo(hx + 12, hy + 56, hx + 24, hy + 44);
+          ctx.lineWidth = 7.5; ctx.stroke();
+        }
+      } else if (expr === 'wince') {
+        ctx.lineWidth = 8; ctx.strokeStyle = '#181514';
+        ctx.beginPath();
+        ctx.moveTo(hx - 48, ey - 14); ctx.lineTo(hx - 22, ey); ctx.lineTo(hx - 48, ey + 14);
+        ctx.moveTo(hx + 48, ey - 14); ctx.lineTo(hx + 22, ey); ctx.lineTo(hx + 48, ey + 14);
+        ctx.stroke();
+        ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.roundRect(hx - 28, hy + 28, 56, 26, 8); ctx.fill(); ctx.stroke();
+      } else {
+        for (const ox of [-34, 34]) {
+          ctx.fillStyle = '#181514';
+          ctx.beginPath(); ctx.ellipse(hx + ox, ey + 4, 11, 13, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(hx + ox - 3, ey, 3.8, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = '#181514'; ctx.lineWidth = 7;
+          ctx.beginPath(); ctx.moveTo(hx + ox - 20, ey - 12); ctx.lineTo(hx + ox + 20, ey - 10); ctx.stroke();
+        }
+        if (opts.glasses) {
+          ctx.strokeStyle = '#24201c'; ctx.lineWidth = 6;
+          ctx.beginPath(); ctx.arc(hx - 34, ey + 2, 26, 0, Math.PI * 2); ctx.stroke();
+          ctx.beginPath(); ctx.arc(hx + 34, ey + 2, 26, 0, Math.PI * 2); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(hx - 8, ey + 2); ctx.lineTo(hx + 8, ey + 2); ctx.stroke();
+        }
+        ctx.beginPath();
+        if (opts.smile) ctx.arc(hx, hy + 34, 18, 0.2, Math.PI - 0.2);
+        else { ctx.moveTo(hx - 18, hy + 42); ctx.lineTo(hx + 18, hy + 40); }
+        ctx.lineWidth = 7; ctx.stroke();
+      }
+
+      if (opts.sweat) {
+        ctx.fillStyle = '#73d2ff'; ctx.strokeStyle = '#181514'; ctx.lineWidth = 5;
+        const sy = hy - 44 + (opts.sweatDrop || 0);
+        ctx.beginPath();
+        ctx.moveTo(hx + 84, sy);
+        ctx.quadraticCurveTo(hx + 102, sy + 28, hx + 84, sy + 36);
+        ctx.quadraticCurveTo(hx + 66, sy + 28, hx + 84, sy);
+        ctx.fill(); ctx.stroke();
+      }
+    }
+
+    const worlds = buildAllEp1Worlds(scene, makeStickRig, drawStickmanPose);
+
+    function smoothstep(u) {
+      const c = Math.max(0, Math.min(1, u));
+      return c * c * (3 - 2 * c);
+    }
+
+    function setSkyPreset(mode, t) {
+      sky.uniforms.uTime.value = t;
+      if (mode === 'sunset') {
+        sky.dome.visible = true;
+        sky.uniforms.uTopColor.value.set(0x3a4d7a);
+        sky.uniforms.uMidColor.value.set(0xc96c52);
+        sky.uniforms.uHorizonColor.value.set(0xffca82);
+        sky.uniforms.uSunDir.value.set(-0.18, 0.14, -1.0).normalize();
+        sky.uniforms.uSunColor.value.set(0xffe19c);
+        sky.uniforms.uSunGlow.value = 1.05;
+        sky.uniforms.uCloudOpacity.value = 0.42;
+        sky.uniforms.uStars.value = 0.0;
+        scene.fog = new THREE.FogExp2(0xd99266, 0.015);
+      } else if (mode === 'day') {
+        sky.dome.visible = true;
+        sky.uniforms.uTopColor.value.set(0x316eb0);
+        sky.uniforms.uMidColor.value.set(0x7fbce8);
+        sky.uniforms.uHorizonColor.value.set(0xddeef9);
+        sky.uniforms.uSunDir.value.set(0.35, 0.45, -0.82).normalize();
+        sky.uniforms.uSunColor.value.set(0xfff5d6);
+        sky.uniforms.uSunGlow.value = 0.55;
+        sky.uniforms.uCloudOpacity.value = 0.55;
+        sky.uniforms.uStars.value = 0.0;
+        scene.fog = new THREE.FogExp2(0xbcd9ed, 0.014);
+      } else if (mode === 'night') {
+        sky.dome.visible = true;
+        sky.uniforms.uTopColor.value.set(0x060b18);
+        sky.uniforms.uMidColor.value.set(0x101d36);
+        sky.uniforms.uHorizonColor.value.set(0x1d2e4d);
+        sky.uniforms.uSunDir.value.set(-0.12, 0.34, -0.94).normalize();
+        sky.uniforms.uSunColor.value.set(0xd9e8ff);
+        sky.uniforms.uSunGlow.value = 0.90;
+        sky.uniforms.uCloudOpacity.value = 0.18;
+        sky.uniforms.uStars.value = 0.85;
+        scene.fog = new THREE.FogExp2(0x132038, 0.022);
+      } else {
+        sky.dome.visible = false;
+        scene.background = new THREE.Color(0x121824);
+        scene.fog = new THREE.FogExp2(0x141b28, 0.032);
+      }
+    }
+
+    function updateRain(t) {
+      const pos = worlds.rainLines.geometry.attributes.position.array;
+      const seeds = worlds.rainSeeds;
+      for (let i = 0; i < seeds.length; i++) {
+        const [rx, ry0, rz] = seeds[i];
+        const y = ((ry0 - t * 14.0) % 10 + 10) % 10;
+        pos[i * 6] = rx; pos[i * 6 + 1] = y; pos[i * 6 + 2] = rz;
+        pos[i * 6 + 3] = rx - 0.04; pos[i * 6 + 4] = y - 0.42; pos[i * 6 + 5] = rz;
+      }
+      worlds.rainLines.geometry.attributes.position.needsUpdate = true;
+    }
+
+    function updateCarKinematics(car, zPos, prevZ, brake = false) {
+      car.root.position.z = zPos;
+      const rot = zPos / 0.34;
+      for (const w of car.wheels) w.rotation.x = rot;
+      car.tlMat.emissiveIntensity = brake ? 4.2 : 2.2;
+      const speed = Math.abs(zPos - prevZ);
+      car.body.position.y = Math.sin(zPos * 3.5) * Math.min(0.018, speed * 0.25);
+    }
+
+    window.stepScene = function (t) {
+      worlds.gCockpit.visible = false;
+      worlds.gStreet.visible = false;
+      worlds.gLab.visible = false;
+      worlds.gPedal.visible = false;
+      worlds.gStudy.visible = false;
+
+      worlds.motes.position.y = Math.sin(t * 0.7) * 0.18;
+      const hx = Math.sin(t * 1.55) * 0.030;
+      const hy = Math.cos(t * 1.15) * 0.022;
+
+      if (t < 4.92) {
+        // SHOT 1: Sunset Cockpit POV + Chrome-Bolted Steel Spike
+        const u = smoothstep(t / 4.92);
+        worlds.gCockpit.visible = true;
+        setSkyPreset('sunset', t);
+        dirLight.color.set(0xffe1b0); dirLight.intensity = 2.1; dirLight.position.set(-4, 7, -10);
+        hemiLight.color.set(0xffb878); hemiLight.groundColor.set(0x3a261e);
+        accentLight.color.set(0xffe0a0); accentLight.position.set(0.9, 1.6, 0.1); accentLight.intensity = 2.4;
+        rimUniforms.uRimColor.value.set(0xffd480); rimUniforms.uRimStrength.value = 0.50;
+        bloomPass.strength = 0.36;
+
+        worlds.clusterMat.map = worlds.clusterSlowTex;
+        worlds.clusterMat.emissiveMap = worlds.clusterSlowTex;
+        worlds.steering.boltGroup.visible = true;
+        worlds.steering.airbagGroup.visible = false;
+        worlds.steering.wheelGroup.rotation.z = Math.sin(t * 2.2) * 0.12;
+        const panicked = t > 1.35;
+        worlds.driverRig.draw(t, { noWalk: true, shirt: '#526273', seatbelt: true, expr: panicked ? 'panic' : 'deadpan', armPose: 'grip', sweat: t > 1.6, lookY: 3 });
+
+        worlds.roadsideItems.forEach((grp, idx) => {
+          grp.position.z = -18 + ((idx * 9.0 + t * 9.5) % 126);
+        });
+        camera.fov = 54; camera.updateProjectionMatrix();
+        camera.position.set(-1.08 + u * 0.16 + hx, 1.48 - u * 0.04 + hy, -0.45 + u * 0.14);
+        camera.lookAt(0.06, 1.20, 0.54);
+        worlds.driverRig.mesh.lookAt(camera.position.x, worlds.driverRig.mesh.position.y, camera.position.z);
+
+      } else if (t < 8.05) {
+        // SHOT 2: Sunny City Plaza Intersection (Sculpted cars creeping smoothly & stopping)
+        const tl = t - 4.92, u = smoothstep(tl / (8.05 - 4.92));
+        worlds.gStreet.visible = true;
+        worlds.setStreetNightMode(false);
+        worlds.blindsGroup.visible = false;
+        worlds.speedBumpGroup.visible = false;
+        setSkyPreset('day', t);
+        dirLight.color.set(0xfff1d0); dirLight.intensity = 2.55; dirLight.position.set(8, 14, 7);
+        hemiLight.color.set(0x88bfff); hemiLight.groundColor.set(0x4c423a);
+        accentLight.intensity = 0;
+        rimUniforms.uRimColor.value.set(0xfff4d4); rimUniforms.uRimStrength.value = 0.65;
+        bloomPass.strength = 0.30;
+
+        const z1 = THREE.MathUtils.lerp(-9.5, -1.6, smoothstep(Math.min(1, u * 1.15)));
+        const z2 = THREE.MathUtils.lerp(4.0, -3.8, u);
+        worlds.heroCar.root.position.x = -1.75;
+        worlds.car2.root.position.x = 1.85;
+        updateCarKinematics(worlds.heroCar, z1, z1 - 0.1, u > 0.68);
+        updateCarKinematics(worlds.car2, z2, z2 + 0.1, false);
+
+        worlds.crowdRigs.forEach((cr, idx) => {
+          cr.rig.mesh.position.set(idx % 2 === 0 ? -5.0 : 5.0, 1.15, cr.homeZ);
+          cr.rig.draw(t + idx * 0.5, { shirt: cr.shirt, hair: cr.hair, expr: 'deadpan', smile: true, blinkOffset: idx * 0.7 });
+          cr.rig.mesh.lookAt(camera.position.x, cr.rig.mesh.position.y, camera.position.z);
+        });
+        camera.fov = 54; camera.updateProjectionMatrix();
+        camera.position.set(4.3 - u * 1.3 + hx, 5.5 - u * 0.55 + hy, 8.1 - u * 1.7);
+        camera.lookAt(0, 1.0, -1.5);
+
+      } else if (t < 14.48) {
+        // SHOT 3: Safety Blueprint Lab (Seatbelts, Airbags inflating, Crumple zones)
+        const tl = t - 8.05, u = smoothstep(tl / (14.48 - 8.05));
+        worlds.gLab.visible = true;
+        setSkyPreset('interior', t);
+        scene.background = new THREE.Color(0x2a3645);
+        scene.fog = new THREE.FogExp2(0x2a3645, 0.025);
+        dirLight.color.set(0xfff2d6); dirLight.intensity = 2.4; dirLight.position.set(-4, 9, 6);
+        hemiLight.color.set(0x8ab2e6); hemiLight.groundColor.set(0x3a3028);
+        accentLight.color.set(0x7be0ff); accentLight.position.set(-1.2, 2.5, -2.2); accentLight.intensity = 2.2;
+        rimUniforms.uRimColor.value.set(0x9ee6ff); rimUniforms.uRimStrength.value = 0.62;
+        bloomPass.strength = 0.34;
+
+        const bagScale = Math.max(0.01, smoothstep((tl - 3.3) / 0.8));
+        worlds.labBags.scale.setScalar(bagScale);
+        worlds.labCar.root.rotation.y = 0.45 + tl * 0.24;
+        worlds.labEng.draw(t, { noWalk: true, shirt: '#d9f22b', vest: true, hair: '#2a1d17', armPose: 'point', expr: 'deadpan', smile: true });
+        worlds.labEng.mesh.lookAt(camera.position.x, worlds.labEng.mesh.position.y, camera.position.z);
+        camera.fov = 56; camera.updateProjectionMatrix();
+        camera.position.set(-1.02 + u * 0.72 + hx, 2.28 + hy, 4.45 - u * 0.95);
+        camera.lookAt(0.18, 1.46, -1.0);
+
+      } else if (t < 19.61) {
+        // SHOT 4: Street Shock Switch ("Instead, something strange happened")
+        const tl = t - 14.48, u = tl / (19.61 - 14.48);
+        worlds.gStreet.visible = true;
+        const switchMood = t > 17.5;
+        worlds.setStreetNightMode(switchMood);
+        if (switchMood) updateRain(t);
+        worlds.blindsGroup.visible = false;
+        worlds.speedBumpGroup.visible = false;
+        setSkyPreset(switchMood ? 'night' : 'day', t);
+        dirLight.color.set(switchMood ? 0x8fb2ff : 0xfff1d0);
+        dirLight.intensity = switchMood ? 1.85 : 2.55;
+        rimUniforms.uRimColor.value.set(switchMood ? 0xff705c : 0xfff4d4);
+        bloomPass.strength = switchMood ? 0.42 : 0.30;
+
+        const carZ = THREE.MathUtils.lerp(-16.0, 7.2, u * u);
+        worlds.heroCar.root.position.x = -1.75;
+        updateCarKinematics(worlds.heroCar, carZ, carZ - 0.5, false);
+        worlds.car2.root.position.x = 1.85;
+        updateCarKinematics(worlds.car2, -4.5 + tl * 2.2, -4.6 + tl * 2.2, false);
+
+        worlds.crowdRigs.forEach((cr, idx) => {
+          cr.rig.mesh.position.set(idx % 2 === 0 ? -5.0 : 5.0, 1.15, cr.homeZ);
+          cr.rig.draw(t + idx, { shirt: cr.shirt, hair: cr.hair, expr: switchMood ? 'shock_o' : 'deadpan', blinkOffset: idx * 0.5 });
+          cr.rig.mesh.lookAt(camera.position.x, cr.rig.mesh.position.y, camera.position.z);
+        });
+        camera.fov = 55; camera.updateProjectionMatrix();
+        camera.position.set(0.45 + hx, 1.42 + hy, 6.2 - smoothstep(u) * 1.55);
+        camera.lookAt(-0.75, 1.05, Math.min(2.0, carZ + 2.0));
+
+      } else if (t < 24.90) {
+        // SHOT 5: Cozy Airbag Cockpit POV (Cool Shades + Texting + Flying Roadside)
+        const tl = t - 19.61, u = smoothstep(tl / (24.90 - 19.61));
+        worlds.gCockpit.visible = true;
+        setSkyPreset('day', t);
+        dirLight.color.set(0xfff5e0); dirLight.intensity = 2.0; dirLight.position.set(5, 9, -6);
+        accentLight.color.set(0x6be8ff); accentLight.position.set(0.3, 1.35, 0.25); accentLight.intensity = 1.25;
+        rimUniforms.uRimColor.value.set(0x7be8ff); rimUniforms.uRimStrength.value = 0.34;
+        bloomPass.strength = 0.26;
+
+        worlds.clusterMat.map = worlds.clusterFastTex;
+        worlds.clusterMat.emissiveMap = worlds.clusterFastTex;
+        worlds.steering.boltGroup.visible = false;
+        worlds.steering.airbagGroup.visible = true;
+        worlds.steering.wheelGroup.rotation.z = Math.sin(t * 4.2) * 0.22;
+        worlds.driverRig.draw(t, { noWalk: true, shirt: '#4c75a8', seatbelt: true, expr: 'cool', armPose: 'phone' });
+        worlds.roadsideItems.forEach((grp, idx) => {
+          grp.position.z = -18 + ((idx * 9.0 + t * 24.0) % 126);
+        });
+        camera.fov = 55; camera.updateProjectionMatrix();
+        camera.position.set(-0.92 + u * 0.24 + hx, 1.56 + hy, -0.78);
+        camera.lookAt(0.12, 1.24, 0.62);
+        worlds.driverRig.mesh.lookAt(camera.position.x, worlds.driverRig.mesh.position.y, camera.position.z);
+
+      } else if (t < 26.40) {
+        // SHOT 6a: Macro Gas Pedal Stomp + Red Speedometer Maxed!
+        const tl = t - 24.90, u = tl / (26.40 - 24.90);
+        worlds.gPedal.visible = true;
+        setSkyPreset('interior', t);
+        scene.background = new THREE.Color(0x131720);
+        dirLight.color.set(0xffd2b8); dirLight.intensity = 2.6; dirLight.position.set(2, 5, 4);
+        accentLight.color.set(0xff6b4a); accentLight.position.set(0.25, 1.85, 0.85); accentLight.intensity = 3.2;
+        bloomPass.strength = 0.38;
+
+        const stomp = smoothstep(Math.min(1.0, u * 1.75));
+        worlds.driverBoot.position.y = 1.65 - stomp * 0.42;
+        worlds.driverBoot.rotation.x = stomp * 0.36;
+        worlds.gasPedal.rotation.x = -0.45 - stomp * 0.42;
+        worlds.gaugeNeedle.rotation.z = 1.35 - stomp * 2.75 + (stomp > 0.9 ? Math.sin(t * 32) * 0.04 : 0);
+        worlds.tachNeedle.rotation.z = 1.20 - stomp * 2.60 + (stomp > 0.9 ? Math.sin(t * 38) * 0.06 : 0);
+        camera.fov = 60; camera.updateProjectionMatrix();
+        camera.position.set(-0.28 + hx * 1.5, 1.50 + hy * 1.5, 3.95 - smoothstep(u) * 0.25);
+        camera.lookAt(-0.42, 1.32, -0.45);
+
+      } else if (t < 28.73) {
+        // SHOT 6b: High-Angle Balcony Crowd Plaza Looking Up Through 3D Window Blinds!
+        const tl = t - 26.40, u = smoothstep(tl / (28.73 - 26.40));
+        worlds.gStreet.visible = true;
+        worlds.setStreetNightMode(false);
+        worlds.blindsGroup.visible = true;
+        worlds.speedBumpGroup.visible = false;
+        setSkyPreset('day', t);
+        dirLight.color.set(0xfff1d4); dirLight.intensity = 2.3;
+        accentLight.intensity = 0;
+        rimUniforms.uRimColor.value.set(0xfff4d4);
+        bloomPass.strength = 0.30;
+
+        worlds.heroCar.root.position.x = -2.2;
+        updateCarKinematics(worlds.heroCar, -3.5 + u * 17.5, -3.8 + u * 17.5, false);
+        worlds.crowdRigs.forEach((cr, idx) => {
+          cr.rig.mesh.position.set(cr.homeX, 1.15, cr.homeZ);
+          cr.rig.draw(t + idx * 0.4, { noWalk: true, shirt: cr.shirt, hair: cr.hair, expr: 'shock_o', sweat: idx % 2 === 0 });
+          cr.rig.mesh.lookAt(camera.position.x, cr.rig.mesh.position.y, camera.position.z);
+        });
+        camera.fov = 56; camera.updateProjectionMatrix();
+        camera.position.set(0.18 - u * 0.36 + hx, 5.15 + hy, 5.85);
+        camera.lookAt(0, 1.15, -1.6);
+
+      } else if (t < 35.10) {
+        // SHOT 7: Gordon Tullock's Wood-Paneled Study + Bookcase + Chalkboard + Spike Prototype
+        const tl = t - 28.73, u = smoothstep(tl / (35.10 - 28.73));
+        worlds.gStudy.visible = true;
+        setSkyPreset('interior', t);
+        scene.background = new THREE.Color(0x161c24);
+        dirLight.color.set(0x9fc0f0); dirLight.intensity = 1.45; dirLight.position.set(-4, 8, 5);
+        accentLight.color.set(0xffaa44); accentLight.position.set(-0.9, 2.0, 0.8); accentLight.intensity = 4.6;
+        rimUniforms.uRimColor.value.set(0xffbb66); rimUniforms.uRimStrength.value = 0.56;
+        bloomPass.strength = 0.38;
+
+        const spikeFocus = t > 31.85;
+        worlds.studyWheel.wheelGroup.rotation.z = Math.sin(t * 1.4) * 0.08;
+        worlds.profRig.draw(t, { noWalk: true, shirt: '#733842', hair: '#d8d4ca', glasses: true, armPose: 'point', expr: spikeFocus ? 'panic' : 'deadpan' });
+        worlds.profRig.mesh.lookAt(camera.position.x, worlds.profRig.mesh.position.y, camera.position.z);
+        camera.fov = 52; camera.updateProjectionMatrix();
+        if (!spikeFocus) {
+          camera.position.set(0.55 - u * 0.38 + hx, 1.88 + hy, 4.15 - u * 0.40);
+          camera.lookAt(0.15, 1.68, -0.8);
+        } else {
+          const fu = smoothstep((t - 31.85) / (35.10 - 31.85));
+          camera.position.set(-0.90 + fu * 0.14 + hx, 1.56 + hy, 2.65 - fu * 0.45);
+          camera.lookAt(-0.42, 1.32, 0.08);
+        }
+
+      } else if (t < 39.56) {
+        // SHOT 8: Midnight Wet Rain-Puddle Intersection (2 mph Nervous Crawl + Moon + Volumetric Cones!)
+        const tl = t - 35.10, u = smoothstep(tl / (39.56 - 35.10));
+        worlds.gStreet.visible = true;
+        worlds.setStreetNightMode(true);
+        updateRain(t);
+        worlds.blindsGroup.visible = false;
+        worlds.speedBumpGroup.visible = false;
+        setSkyPreset('night', t);
+        dirLight.color.set(0x88abff); dirLight.intensity = 1.6; dirLight.position.set(-7, 11, -9);
+        hemiLight.color.set(0x5573b3); hemiLight.groundColor.set(0x1c1714);
+        accentLight.color.set(0xff9b3d); accentLight.position.set(3.7, 3.8, -1.6); accentLight.intensity = 6.2;
+        rimUniforms.uRimColor.value.set(0xffcf86); rimUniforms.uRimStrength.value = 0.56;
+        bloomPass.strength = 0.48;
+
+        const zPos = -2.6 + u * 2.1;
+        worlds.heroCar.root.position.x = -1.45;
+        updateCarKinematics(worlds.heroCar, zPos, zPos - 0.02, true);
+        worlds.car2.root.position.x = 1.85;
+        updateCarKinematics(worlds.car2, -11.5, -11.5, false);
+
+        worlds.crowdRigs.forEach((cr, idx) => {
+          cr.rig.mesh.position.set(idx % 2 === 0 ? -5.0 : 5.0, 1.15, cr.homeZ);
+          cr.rig.draw(t, { noWalk: true, shirt: cr.shirt, hair: cr.hair, expr: 'deadpan', blinkOffset: idx * 0.6 });
+          cr.rig.mesh.lookAt(camera.position.x, cr.rig.mesh.position.y, camera.position.z);
+        });
+        camera.fov = 54; camera.updateProjectionMatrix();
+        camera.position.set(1.35 - u * 0.65 + hx, 1.65 + hy, 4.45 - u * 0.75);
+        camera.lookAt(-1.1, 0.92, -1.0 + u * 2.0);
+
+      } else {
+        // SHOT 9: Razor Payoff — Tiny Speed Bump Creep + Giant Blue Sweat Drop Deadpan Stare!
+        const tl = t - 39.56;
+        if (tl < 3.6) {
+          const su = smoothstep(tl / 3.6);
+          worlds.gStreet.visible = true;
+          worlds.setStreetNightMode(true);
+          updateRain(t);
+          worlds.blindsGroup.visible = false;
+          worlds.speedBumpGroup.visible = true;
+          setSkyPreset('night', t);
+          dirLight.color.set(0x88abff); dirLight.intensity = 1.85;
+          hemiLight.intensity = 1.25;
+          accentLight.color.set(0xff4433); accentLight.position.set(-2.5, 1.4, 1.2); accentLight.intensity = 3.8;
+          bloomPass.strength = 0.42;
+
+          const zPos = -1.15 + su * 1.45;
+          worlds.heroCar.root.position.x = -1.45;
+          updateCarKinematics(worlds.heroCar, zPos, zPos - 0.02, true);
+          worlds.heroCar.body.rotation.x = -Math.sin(su * Math.PI) * 0.065;
+          camera.fov = 53; camera.updateProjectionMatrix();
+          camera.position.set(-3.3 + su * 0.25 + hx, 1.15 + hy, 3.65 - su * 0.20);
+          camera.lookAt(-1.35, 0.52, 0.2);
+        } else {
+          worlds.heroCar.body.rotation.x = 0;
+          worlds.gCockpit.visible = true;
+          setSkyPreset('night', t);
+          dirLight.color.set(0x90b2ff); dirLight.intensity = 1.55; dirLight.position.set(-5, 9, -8);
+          accentLight.color.set(0xff8e40); accentLight.position.set(1.2, 1.5, -0.5); accentLight.intensity = 3.2;
+          rimUniforms.uRimColor.value.set(0xffbe73); rimUniforms.uRimStrength.value = 0.56;
+          bloomPass.strength = 0.42;
+
+          worlds.clusterMat.map = worlds.clusterCrawlTex;
+          worlds.clusterMat.emissiveMap = worlds.clusterCrawlTex;
+          worlds.steering.boltGroup.visible = true;
+          worlds.steering.airbagGroup.visible = false;
+          worlds.steering.wheelGroup.rotation.z = 0;
+          const relU = smoothstep((tl - 3.6) / 4.2);
+          const dropSlide = Math.min(18, Math.max(0, (tl - 4.0) * 14));
+          worlds.driverRig.draw(t, { noWalk: true, shirt: '#526273', seatbelt: true, expr: tl < 4.4 ? 'wince' : 'panic', armPose: 'grip', sweat: true, sweatDrop: dropSlide });
+          worlds.roadsideItems.forEach((grp, idx) => { grp.position.z = -18 + idx * 9.0; });
+          camera.fov = 54; camera.updateProjectionMatrix();
+          camera.position.set(-1.05 + relU * 0.18 + hx * 0.5, 1.48 - relU * 0.04 + hy * 0.5, -0.48 + relU * 0.20);
+          camera.lookAt(0.08, 1.20, 0.56);
+          worlds.driverRig.mesh.lookAt(camera.position.x, worlds.driverRig.mesh.position.y, camera.position.z);
+        }
+      }
+
+      composer.render();
+    };
+
+    const params = new URLSearchParams(location.search);
+    if (params.get('rpc') === '1') {
+      const gl = renderer.getContext();
+      const pxBuf = new Uint8Array(W * H * 4);
+      const wid = params.get('w') || '0';
+      const ws = new WebSocket(`ws://${location.host}/ws?w=${encodeURIComponent(wid)}`);
+      ws.binaryType = 'arraybuffer';
+      ws.onopen = () => ws.send(JSON.stringify({ ready: true }));
+      ws.onmessage = (ev) => {
+        try {
+          const msg = JSON.parse(ev.data);
+          if (msg.done) { ws.close(); return; }
+          window.stepScene(msg.t);
+          gl.readPixels(0, 0, W, H, gl.RGBA, gl.UNSIGNED_BYTE, pxBuf);
+          ws.send(pxBuf.buffer);
+        } catch (err) {
+          ws.send(JSON.stringify({ error: err && err.stack ? err.stack : String(err) }));
+        }
+      };
+    } else {
+      const clock = new THREE.Clock();
+      function loop() {
+        requestAnimationFrame(loop);
+        window.stepScene(clock.getElapsedTime() % 47.4);
+      }
+      loop();
+    }
+  </script>
+</body>
+</html>

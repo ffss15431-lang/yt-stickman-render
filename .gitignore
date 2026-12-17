@@ -1,0 +1,14 @@
+__pycache__/
+*.pyc
+*.log
+*.tmp
+01_Blueprint_And_Prompts/
+02_Reference_Images/
+03_ThreeJS_Starter/*.mp4
+04_Episodes/Ep02_Angular_Momentum_Top/
+04_Episodes/*/02_Production/segments/
+04_Episodes/*/02_Production/colab_checkpoints/
+04_Episodes/*/02_Production/*.png
+04_Episodes/*/02_Production/audio/b*.wav
+04_Episodes/*/02_Production/audio/voiceover_full.wav
+04_Episodes/*/03_Output/*.mp4
