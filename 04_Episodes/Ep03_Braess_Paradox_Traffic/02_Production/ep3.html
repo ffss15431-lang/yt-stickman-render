@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Stickman Ep.3 — Braess's Paradox (1080x1920 @ 30fps Three.js)</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: #0b0d12; display: flex; justify-content: center; align-items: center; min-height: 100vh; }
+    canvas#gl { width: 405px; height: 720px; display: block; border-radius: 12px; }
+  </style>
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "../../../03_ThreeJS_Starter/vendor/build/three.module.js",
+      "three/addons/": "../../../03_ThreeJS_Starter/vendor/examples/jsm/"
+    }
+  }
+  </script>
+</head>
+<body>
+  <canvas id="gl"></canvas>
+  <script type="module">
+    import * as THREE from 'three';
+    import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+    import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+    import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+    import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+    import { buildSkyDome, buildAllEp3Worlds } from './ep3_worlds.js';
+
+    const W = 1080, H = 1920;
+    const canvas = document.getElementById('gl');
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true, powerPreference: 'high-performance' });
+    renderer.setSize(W, H, false);
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.08;
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(54, W / H, 0.1, 220);
+
+    const composer = new EffectComposer(renderer);
+    composer.addPass(new RenderPass(scene, camera));
+    const bloomPass = new UnrealBloomPass(new THREE.Vector2(W / 4, H / 4), 0.34, 0.55, 0.86);
+    composer.addPass(bloomPass);
+    composer.addPass(new OutputPass());
+
+    const dirLight = new THREE.DirectionalLight(0xffe0b2, 2.3);
+    dirLight.position.set(6, 12, 6);
+    dirLight.castShadow = true;
+    dirLight.shadow.mapSize.set(1024, 1024);
+    dirLight.shadow.camera.left = -18; dirLight.shadow.camera.right = 18;
+    dirLight.shadow.camera.top = 18; dirLight.shadow.camera.bottom = -18;
+    dirLight.shadow.bias = -0.0005; dirLight.shadow.normalBias = 0.025;
+    scene.add(dirLight);
+
+    const hemiLight = new THREE.HemisphereLight(0x9bc0ff, 0x3b2e26, 1.0);
+    scene.add(hemiLight);
+    const accentLight = new THREE.PointLight(0xffaa44, 0, 14, 1.5);
+    scene.add(accentLight);
+
+    const sky = buildSkyDome(scene);
+    const rimUniforms = { uRimColor: { value: new THREE.Color(0xffd28a) }, uRimStrength: { value: 0.45 } };
+
+    function makeStickRig(drawFn) {
+      const c = document.createElement('canvas'); c.width = 768; c.height = 1152;
+      const ctx = c.getContext('2d'); ctx.scale(1.5, 1.5);
+      const tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      tex.generateMipmaps = false; tex.minFilter = THREE.LinearFilter; tex.magFilter = THREE.LinearFilter;
+      const mat = new THREE.MeshStandardMaterial({
+        map: tex, alphaTest: 0.48, side: THREE.DoubleSide, roughness: 0.88,
+        emissive: new THREE.Color(0x403c34), emissiveIntensity: 0.44,
+      });
+      mat.onBeforeCompile = (sh) => {
+        sh.uniforms.uRimColor = rimUniforms.uRimColor;
+        sh.uniforms.uRimStrength = rimUniforms.uRimStrength;
+        sh.fragmentShader = sh.fragmentShader
+          .replace('#include <common>', '#include <common>\nuniform vec3 uRimColor;\nuniform float uRimStrength;')
+          .replace('#include <dithering_fragment>', `
+            float rim = pow(1.0 - abs(dot(normalize(vNormal), normalize(vViewPosition))), 2.1);
+            gl_FragColor.rgb += uRimColor * rim * uRimStrength;
+            #include <dithering_fragment>
+          `);
+      };
+      const mesh = new THREE.Mesh(new THREE.PlaneGeometry(1.65, 2.475), mat);
+      mesh.castShadow = true;
+      return { canvas: c, ctx, tex, mesh, draw: (t, opts) => { drawFn(ctx, t, opts); tex.needsUpdate = true; } };
+    }
+
+    function drawStickmanPose(ctx, t, opts = {}) {
+      ctx.clearRect(0, 0, 512, 768);
+      const bob = opts.noWalk ? Math.sin(t * 3.0) * 3.0 : Math.abs(Math.sin(t * 7.5)) * -5.0;
+      const walk = opts.noWalk ? 0 : Math.sin(t * 7.5);
+      const cx = 256, hipY = 515 + bob, topY = 345 + bob;
+      const expr = opts.expr || 'deadpan';
+      const shirt = opts.shirt || '#4a6178';
+      const hair = opts.hair || '#5e3c27';
+
+      ctx.strokeStyle = '#181514'; ctx.lineWidth = 17; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+      ctx.beginPath();
+      ctx.moveTo(cx - 26, hipY); ctx.quadraticCurveTo(cx - 40 + walk * 22, hipY + 95, cx - 35 + walk * 34, 710); ctx.lineTo(cx - 8 + walk * 34, 710);
+      ctx.moveTo(cx + 26, hipY); ctx.quadraticCurveTo(cx + 40 - walk * 22, hipY + 95, cx + 35 - walk * 34, 710); ctx.lineTo(cx + 62 - walk * 34, 710);
+      ctx.stroke();
+
+      const lRaise = opts.armPose === 'grip' ? -24 + Math.sin(t * 5) * 3 : (opts.armPose === 'panic' ? -72 : (opts.armPose === 'pull' ? -45 : Math.sin(t * 3.5) * 12));
+      const rRaise = opts.armPose === 'point' ? -75 + Math.sin(t * 5) * 6 : (opts.armPose === 'pull' ? -52 : lRaise);
+      ctx.beginPath();
+      ctx.moveTo(cx - 48, topY + 36); ctx.quadraticCurveTo(cx - 108, topY + 78 + lRaise * 0.4, cx - 88, topY + 128 + lRaise); ctx.stroke();
+      ctx.fillStyle = '#181514'; ctx.beginPath(); ctx.arc(cx - 88, topY + 128 + lRaise, 12, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(cx + 48, topY + 36); ctx.quadraticCurveTo(cx + 112, topY + 75 + rRaise * 0.4, cx + 92, topY + 128 + rRaise); ctx.stroke();
+      ctx.beginPath(); ctx.arc(cx + 92, topY + 128 + rRaise, 12, 0, Math.PI * 2); ctx.fill();
+
+      // Optional pointer stick for War Room planner
+      if (opts.pointer) {
+        ctx.strokeStyle = '#734b28'; ctx.lineWidth = 10;
+        ctx.beginPath(); ctx.moveTo(cx + 92, topY + 128 + rRaise); ctx.lineTo(cx + 160, topY + 185 + rRaise); ctx.stroke();
+      }
+
+      ctx.save();
+      ctx.beginPath(); ctx.roundRect(cx - 58, topY, 116, 185, 48);
+      ctx.fillStyle = shirt; ctx.fill(); ctx.lineWidth = 10; ctx.strokeStyle = '#181514'; ctx.stroke();
+      if (opts.tie) {
+        ctx.fillStyle = '#c92a2a';
+        ctx.beginPath(); ctx.moveTo(cx, topY + 10); ctx.lineTo(cx - 12, topY + 85); ctx.lineTo(cx, topY + 102); ctx.lineTo(cx + 12, topY + 85); ctx.closePath(); ctx.fill();
+      }
+      if (opts.vest) {
+        ctx.fillStyle = '#ff8a24'; ctx.fillRect(cx - 54, topY + 30, 108, 120);
+        ctx.fillStyle = '#eef5aa'; ctx.fillRect(cx - 54, topY + 72, 108, 16); ctx.fillRect(cx - 54, topY + 112, 108, 16);
+      }
+      if (opts.seatbelt) {
+        ctx.strokeStyle = '#1e2228'; ctx.lineWidth = 14;
+        ctx.beginPath(); ctx.moveTo(cx - 38, topY + 12); ctx.lineTo(cx + 44, topY + 165); ctx.stroke();
+      }
+      ctx.restore();
+
+      const hx = cx, hy = topY - 84;
+      ctx.save();
+      ctx.beginPath(); ctx.ellipse(hx, hy, 118, 102, 0, 0, Math.PI * 2);
+      const grad = ctx.createRadialGradient(hx - 35, hy - 35, 22, hx + 20, hy + 20, 145);
+      grad.addColorStop(0, '#fcfaf4'); grad.addColorStop(0.75, '#f4efe3'); grad.addColorStop(1, '#d8d0c1');
+      ctx.fillStyle = grad; ctx.fill(); ctx.lineWidth = 11; ctx.strokeStyle = '#181514'; ctx.stroke();
+      ctx.restore();
+
+      if (opts.topHat) {
+        ctx.fillStyle = '#20242c'; ctx.strokeStyle = '#181514'; ctx.lineWidth = 8;
+        ctx.beginPath(); ctx.roundRect(hx - 78, hy - 95, 156, 22, 10); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.roundRect(hx - 50, hy - 168, 100, 78, 10); ctx.fill(); ctx.stroke();
+      } else if (opts.hardHat) {
+        ctx.fillStyle = '#f4c430'; ctx.strokeStyle = '#181514'; ctx.lineWidth = 9;
+        ctx.beginPath(); ctx.arc(hx, hy - 54, 92, Math.PI, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.roundRect(hx - 102, hy - 62, 204, 20, 8); ctx.fill(); ctx.stroke();
+      } else if (!opts.bald) {
+        ctx.fillStyle = hair; ctx.strokeStyle = '#181514'; ctx.lineWidth = 8.5;
+        ctx.beginPath();
+        ctx.moveTo(hx - 85, hy - 56); ctx.quadraticCurveTo(hx - 62, hy - 104, hx - 26, hy - 86);
+        ctx.quadraticCurveTo(hx - 2, hy - 118, hx + 22, hy - 88); ctx.quadraticCurveTo(hx + 62, hy - 108, hx + 84, hy - 58);
+        ctx.quadraticCurveTo(hx, hy - 72, hx - 85, hy - 56); ctx.closePath(); ctx.fill(); ctx.stroke();
+      }
+
+      const ey = hy - 10;
+      if (expr === 'panic' || expr === 'shock_o') {
+        for (const ox of [-36, 36]) {
+          ctx.fillStyle = '#ffffff'; ctx.strokeStyle = '#181514'; ctx.lineWidth = 7.5;
+          ctx.beginPath(); ctx.arc(hx + ox, ey, 23, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#181514'; ctx.beginPath(); ctx.arc(hx + ox + (opts.lookX || 0), ey + (opts.lookY || 0), 6.5, 0, Math.PI * 2); ctx.fill();
+        }
+        if (expr === 'shock_o') {
+          ctx.fillStyle = '#381e1a'; ctx.beginPath(); ctx.ellipse(hx, hy + 46, 16, 20, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        } else {
+          ctx.beginPath(); ctx.moveTo(hx - 24, hy + 44);
+          ctx.quadraticCurveTo(hx - 12, hy + 32, hx, hy + 44); ctx.quadraticCurveTo(hx + 12, hy + 56, hx + 24, hy + 44);
+          ctx.lineWidth = 7.5; ctx.stroke();
+        }
+      } else {
+        for (const ox of [-34, 34]) {
+          ctx.fillStyle = '#181514'; ctx.beginPath(); ctx.ellipse(hx + ox, ey + 4, 11, 13, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(hx + ox - 3, ey, 3.8, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = '#181514'; ctx.lineWidth = 7;
+          ctx.beginPath(); ctx.moveTo(hx + ox - 20, ey - 12); ctx.lineTo(hx + ox + 20, ey - 10); ctx.stroke();
+        }
+        if (opts.glasses) {
+          ctx.strokeStyle = '#24201c'; ctx.lineWidth = 6;
+          ctx.beginPath(); ctx.arc(hx - 34, ey + 2, 26, 0, Math.PI * 2); ctx.stroke();
+          ctx.beginPath(); ctx.arc(hx + 34, ey + 2, 26, 0, Math.PI * 2); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(hx - 8, ey + 2); ctx.lineTo(hx + 8, ey + 2); ctx.stroke();
+        }
+        ctx.beginPath();
+        if (opts.smile) ctx.arc(hx, hy + 34, 18, 0.2, Math.PI - 0.2);
+        else { ctx.moveTo(hx - 18, hy + 42); ctx.lineTo(hx + 18, hy + 40); }
+        ctx.lineWidth = 7; ctx.stroke();
+      }
+
+      if (opts.sweat) {
+        ctx.fillStyle = '#73d2ff'; ctx.strokeStyle = '#181514'; ctx.lineWidth = 5;
+        const sy = hy - 44 + (opts.sweatDrop || 0);
+        ctx.beginPath(); ctx.moveTo(hx + 84, sy);
+        ctx.quadraticCurveTo(hx + 102, sy + 28, hx + 84, sy + 36);
+        ctx.quadraticCurveTo(hx + 66, sy + 28, hx + 84, sy);
+        ctx.fill(); ctx.stroke();
+      }
+    }
+
+    const worlds = buildAllEp3Worlds(scene, makeStickRig, drawStickmanPose);
+
+    function smoothstep(u) {
+      const c = Math.max(0, Math.min(1, u));
+      return c * c * (3 - 2 * c);
+    }
+
+    function setSkyPreset(mode, t) {
+      sky.uniforms.uTime.value = t;
+      if (mode === 'sunset') {
+        sky.dome.visible = true;
+        sky.uniforms.uTopColor.value.set(0x3a4d7a);
+        sky.uniforms.uMidColor.value.set(0xc96c52);
+        sky.uniforms.uHorizonColor.value.set(0xffca82);
+        sky.uniforms.uSunDir.value.set(-0.2, 0.14, -1.0).normalize();
+        sky.uniforms.uSunGlow.value = 1.05; sky.uniforms.uCloudOpacity.value = 0.45;
+        scene.fog = new THREE.FogExp2(0xd99266, 0.012);
+      } else if (mode === 'morning') {
+        sky.dome.visible = true;
+        sky.uniforms.uTopColor.value.set(0x2f6eb5);
+        sky.uniforms.uMidColor.value.set(0x84c4ed);
+        sky.uniforms.uHorizonColor.value.set(0xe4f3fc);
+        sky.uniforms.uSunDir.value.set(0.38, 0.48, -0.78).normalize();
+        sky.uniforms.uSunGlow.value = 0.55; sky.uniforms.uCloudOpacity.value = 0.55;
+        scene.fog = new THREE.FogExp2(0xc4e0f2, 0.010);
+      } else if (mode === 'storm') {
+        sky.dome.visible = true;
+        sky.uniforms.uTopColor.value.set(0x162238);
+        sky.uniforms.uMidColor.value.set(0x2c3c5c);
+        sky.uniforms.uHorizonColor.value.set(0x4b5b78);
+        sky.uniforms.uSunDir.value.set(-0.1, 0.25, -0.95).normalize();
+        sky.uniforms.uSunGlow.value = 0.30; sky.uniforms.uCloudOpacity.value = 0.72;
+        scene.fog = new THREE.FogExp2(0x27354d, 0.018);
+      } else {
+        sky.dome.visible = false;
+        scene.background = new THREE.Color(0x1c222b);
+        scene.fog = new THREE.FogExp2(0x1c222b, 0.025);
+      }
+    }
+
+    function updateRainOutside(t, opacity) {
+      worlds.cRainMat.opacity = opacity;
+      worlds.cRainLines.visible = opacity > 0.02;
+      if (opacity <= 0.02) return;
+      const pos = worlds.cRainLines.geometry.attributes.position.array;
+      const seeds = worlds.cRainSeeds;
+      for (let i = 0; i < seeds.length; i++) {
+        const [rx, ry0, rz] = seeds[i];
+        const y = ((ry0 - t * 12.0) % 7 + 7) % 7;
+        pos[i * 6] = rx; pos[i * 6 + 1] = y; pos[i * 6 + 2] = rz;
+        pos[i * 6 + 3] = rx - 0.04; pos[i * 6 + 4] = y - 0.38; pos[i * 6 + 5] = rz;
+      }
+      worlds.cRainLines.geometry.attributes.position.needsUpdate = true;
+    }
+
+    window.stepScene = function (t) {
+      worlds.gOverpass.visible = false;
+      worlds.gValley.visible = false;
+      worlds.gLever.visible = false;
+      worlds.gCockpit.visible = false;
+      worlds.gWarRoom.visible = false;
+
+      const hx = Math.sin(t * 1.4) * 0.025;
+      const hy = Math.cos(t * 1.1) * 0.020;
+
+      if (t < 7.87) {
+        // BEAT 1: Sunset Overpass Ribbon Cutting -> Instant Gridlock!
+        worlds.gOverpass.visible = true;
+        const cut = t >= 2.50;
+        const jam = t >= 3.20;
+        setSkyPreset('sunset', t);
+        dirLight.color.set(0xffba73); dirLight.intensity = jam ? 1.85 : 2.35; dirLight.position.set(-8, 6, -10);
+        hemiLight.color.set(0xffa670); hemiLight.groundColor.set(0x3a261e);
+        accentLight.color.set(0xffe0a0); accentLight.position.set(-0.4, 1.9, 3.2); accentLight.intensity = jam ? 1.8 : 2.6;
+        bloomPass.strength = jam ? 0.42 : 0.30;
+
+        // Scissors snip + ribbon split
+        const snipU = smoothstep((t - 2.15) / 0.35);
+        worlds.bladeA.rotation.z = 0.38 * (1 - snipU);
+        worlds.bladeB.rotation.z = -0.38 * (1 - snipU);
+        const droop = cut ? smoothstep((t - 2.50) / 0.55) * 1.15 : 0;
+        worlds.leftRibbon.rotation.z = -droop;
+        worlds.rightRibbon.rotation.z = droop;
+
+        // Overpass sign flips from NEW SHORTCUT to GRIDLOCK!
+        worlds.overpassSignMat.map = (t >= 4.2) ? worlds.signGridlockTex : worlds.signShortcutTex;
+        worlds.overpassSignMat.emissiveMap = worlds.overpassSignMat.map;
+        worlds.overpassSignMat.needsUpdate = true;
+        for (const bm of worlds.overpassBulbs) bm.emissiveIntensity = jam ? 3.2 : 0.3;
+
+        // Cars cruise until t=2.7, then lock bumper-to-bumper with red brake bloom
+        worlds.overpassCars.forEach((oc, idx) => {
+          const cruise = Math.min(t, 2.75) * 3.8;
+          const z = oc.baseZ + cruise;
+          oc.car.root.position.z = ((z + 28) % 24) - 26;
+          oc.car.tlMat.emissiveIntensity = jam ? 4.5 : 1.4;
+          for (const w of oc.car.wheels) w.rotation.x = cruise / 0.34;
+        });
+        worlds.birdsGroup.position.x = -10 + t * 2.4;
+
+        worlds.mayorRig.draw(t, { noWalk: true, shirt: '#233146', tie: true, topHat: true, smile: !jam, expr: jam ? 'panic' : 'deadpan', sweat: t > 4.4, armPose: jam ? 'panic' : 'deadpan' });
+        const pullU = smoothstep((t - 3.0) / 2.2);
+        camera.fov = 52; camera.updateProjectionMatrix();
+        camera.position.set(-1.5 + pullU * 3.8 + hx, 1.9 + pullU * 2.1 + hy, 5.1 + pullU * 1.8);
+        camera.lookAt(-0.1, 1.35, -3.5 * pullU - 0.5);
+        worlds.mayorRig.mesh.lookAt(camera.position.x, worlds.mayorRig.mesh.position.y, camera.position.z);
+
+      } else if (t < 17.23) {
+        // BEAT 2: Clean Morning Valley Two-Route Baseline ("45 MIN")
+        const tl = t - 7.87, u = smoothstep(tl / 9.36);
+        worlds.gValley.visible = true;
+        worlds.valleyShortcut.visible = false;
+        worlds.valleyClosedBar.visible = false;
+        worlds.valleyClockMat.map = worlds.sign45Tex;
+        worlds.valleyClockMat.emissiveMap = worlds.sign45Tex;
+        setSkyPreset('morning', t);
+        dirLight.color.set(0xfff4d8); dirLight.intensity = 2.5; dirLight.position.set(10, 18, 8);
+        hemiLight.color.set(0x8ec8ff); hemiLight.groundColor.set(0x465c3a);
+        accentLight.intensity = 0; bloomPass.strength = 0.26;
+
+        worlds.riverTex.offset.y = -t * 0.25;
+        for (const r of worlds.turbines) r.rotation.z = t * 1.6;
+        worlds.sailboats[0].position.z = -16 + ((t * 0.9) % 7);
+        worlds.sailboats[1].position.z = 16 - ((t * 0.9) % 7);
+
+        // Split 6 cars evenly: 3 on Route A (z=-6.5), 3 on Route B (z=+6.5)
+        worlds.valleyCars.forEach((c, idx) => {
+          const laneZ = (idx % 2 === 0) ? -6.5 : 6.5;
+          const x = -7.5 + ((tl * 3.4 + idx * 3.0) % 15);
+          c.root.position.set(x, 0.10, laneZ);
+          c.root.rotation.y = Math.PI / 2;
+          c.tlMat.emissiveIntensity = 1.4;
+          for (const w of c.wheels) w.rotation.x = tl * 6.0;
+        });
+
+        camera.fov = 54; camera.updateProjectionMatrix();
+        camera.position.set(-1.6 * u + hx, 17.5 - 2.5 * u + hy, 16.5 - 2.0 * u);
+        camera.lookAt(0.5 * u, 0.5, -0.5);
+
+      } else if (t < 26.02) {
+        // BEAT 3: Shortcut Lever & Barrier Opening -> All Cars Swerve In!
+        const tl = t - 17.23, u = smoothstep(tl / 8.79);
+        worlds.gLever.visible = true;
+        const stormMix = smoothstep((tl - 5.5) / 3.2);
+        setSkyPreset(stormMix > 0.45 ? 'storm' : 'morning', t);
+        dirLight.color.set(stormMix > 0.45 ? 0x9bb2d8 : 0xfff2d6);
+        dirLight.intensity = 2.4 - stormMix * 0.9;
+        dirLight.position.set(6, 14, 8);
+        accentLight.color.set(0xffaa33); accentLight.position.set(-0.35, 1.5, 1.5); accentLight.intensity = 2.0 + Math.sin(t * 8) * 0.8;
+        bloomPass.strength = 0.34;
+
+        const pull = smoothstep((tl - 2.2) / 0.8);
+        worlds.leverPivot.rotation.x = -0.45 + pull * 1.0;
+        worlds.barrierPivot.rotation.z = pull * 1.38;
+        worlds.gantryOpenMat.emissiveIntensity = 0.3 + pull * 1.1;
+
+        worlds.leverCars.forEach((c, idx) => {
+          const z = -12 + ((tl * 3.6 + idx * 4.6) % 20);
+          c.root.position.set(1.8, 0.0, Math.min(z, 2.5 - idx * 4.2));
+          c.tlMat.emissiveIntensity = (tl > 5.0) ? 4.0 : 1.6;
+        });
+
+        const latePanic = tl > 5.5;
+        worlds.engRig.draw(t, { noWalk: true, vest: true, hardHat: true, armPose: 'pull', smile: !latePanic, sweat: latePanic, expr: latePanic ? 'shock_o' : 'deadpan' });
+        camera.fov = 52; camera.updateProjectionMatrix();
+        camera.position.set(-2.2 + u * 1.6 + hx, 1.9 + u * 1.4 + hy, 5.4 - u * 1.4);
+        camera.lookAt(0.4, 1.4, -1.2);
+        worlds.engRig.mesh.lookAt(camera.position.x, worlds.engRig.mesh.position.y, camera.position.z);
+
+      } else if (t < 34.56) {
+        // BEAT 4: STRICT INTERIOR COCKPIT POV — Rain Falling then Clearing!
+        const tl = t - 26.02, u = smoothstep(tl / 8.54);
+        worlds.gCockpit.visible = true;
+        const rainClear = smoothstep((tl - 4.2) / 3.0);
+        setSkyPreset(rainClear > 0.65 ? 'sunset' : 'storm', t);
+        dirLight.color.set(rainClear > 0.65 ? 0xffd199 : 0x90b0e6);
+        dirLight.intensity = 1.6 + rainClear * 0.6;
+        dirLight.position.set(-4, 8, -8);
+        accentLight.color.set(0x6fe2ff); accentLight.position.set(0.25, 1.2, -0.35); accentLight.intensity = 1.8;
+        bloomPass.strength = 0.40;
+
+        // Rain stops & wipers park!
+        const rainOp = 0.55 * (1.0 - rainClear);
+        updateRainOutside(t, rainOp);
+        const wipeAmp = (1.0 - rainClear) * 0.65;
+        const wipeAng = Math.sin(t * 5.2) * wipeAmp - (1 - wipeAmp) * 0.9;
+        worlds.wiperA.rotation.z = wipeAng;
+        worlds.wiperB.rotation.z = wipeAng;
+
+        worlds.cockpitDriver.draw(t, { noWalk: true, shirt: '#4c75a8', seatbelt: true, armPose: 'grip', expr: tl < 5.5 ? 'panic' : 'deadpan', sweat: true, sweatDrop: Math.min(18, tl * 3), lookX: tl > 3.5 ? 4 : 0 });
+        // Camera STRICTLY INSIDE passenger side of cabin looking forward-left across driver, wheel, GPS & windshield!
+        camera.fov = 62; camera.updateProjectionMatrix();
+        camera.position.set(0.76 - u * 0.08 + hx * 0.4, 1.44 + hy * 0.4, 0.72 - u * 0.14);
+        camera.lookAt(-0.42, 1.18, -0.50);
+        worlds.cockpitDriver.mesh.lookAt(camera.position.x, worlds.cockpitDriver.mesh.position.y, camera.position.z);
+
+      } else if (t < 39.20) {
+        // BEAT 5a: War Room Table Map & Chalkboard Proof
+        const tl = t - 34.56, u = smoothstep(tl / 4.64);
+        worlds.gWarRoom.visible = true;
+        setSkyPreset('interior', t);
+        scene.background = new THREE.Color(0x1f2630);
+        dirLight.color.set(0xffe2b0); dirLight.intensity = 2.1; dirLight.position.set(-4, 7, 4);
+        accentLight.color.set(0x66e88c); accentLight.position.set(-0.4, 1.8, 0.2); accentLight.intensity = 3.2;
+        bloomPass.strength = 0.34;
+
+        worlds.plannerRig.draw(t, { noWalk: true, shirt: '#733842', hair: '#d8d4ca', glasses: true, armPose: 'point', pointer: true, smile: true });
+        worlds.plannerRig.mesh.lookAt(camera.position.x, worlds.plannerRig.mesh.position.y, camera.position.z);
+        camera.fov = 52; camera.updateProjectionMatrix();
+        camera.position.set(0.45 - u * 0.30 + hx, 1.98 + hy, 4.10 - u * 0.40);
+        camera.lookAt(0.05, 1.35, -0.5);
+
+      } else {
+        // BEAT 5b: Razor Payoff — Shortcut CLOSED, Both Outer Highways Zoom Free ("45 MIN")!
+        const tl = t - 39.20, u = smoothstep(tl / 4.13);
+        worlds.gValley.visible = true;
+        worlds.valleyShortcut.visible = true;
+        worlds.valleyClosedBar.visible = true;
+        worlds.valleyClockMat.map = worlds.sign45Tex;
+        worlds.valleyClockMat.emissiveMap = worlds.sign45Tex;
+        setSkyPreset('morning', t);
+        dirLight.color.set(0xfff4d8); dirLight.intensity = 2.55; dirLight.position.set(10, 18, 8);
+        accentLight.intensity = 0; bloomPass.strength = 0.28;
+
+        worlds.riverTex.offset.y = -t * 0.28;
+        for (const r of worlds.turbines) r.rotation.z = t * 1.8;
+        worlds.sailboats[0].position.z = -16 + ((t * 0.9) % 7);
+        worlds.sailboats[1].position.z = 16 - ((t * 0.9) % 7);
+        worlds.valleyCars.forEach((c, idx) => {
+          const laneZ = (idx % 2 === 0) ? -6.5 : 6.5;
+          const x = -7.5 + ((tl * 5.8 + idx * 3.0) % 15);
+          c.root.position.set(x, 0.10, laneZ);
+          c.root.rotation.y = Math.PI / 2;
+          c.tlMat.emissiveIntensity = 1.2;
+          for (const w of c.wheels) w.rotation.x = tl * 9.0;
+        });
+
+        camera.fov = 54; camera.updateProjectionMatrix();
+        camera.position.set(0.4 - u * 1.2 + hx, 15.5 - u * 1.5 + hy, 14.5 - u * 1.8);
+        camera.lookAt(0.2, 0.6, 0.0);
+      }
+
+      composer.render();
+    };
+
+    const params = new URLSearchParams(location.search);
+    if (params.get('rpc') === '1') {
+      const gl = renderer.getContext();
+      const pxBuf = new Uint8Array(W * H * 4);
+      const wid = params.get('w') || '0';
+      const ws = new WebSocket(`ws://${location.host}/ws?w=${encodeURIComponent(wid)}`);
+      ws.binaryType = 'arraybuffer';
+      ws.onopen = () => ws.send(JSON.stringify({ ready: true }));
+      ws.onmessage = (ev) => {
+        try {
+          const msg = JSON.parse(ev.data);
+          if (msg.done) { ws.close(); return; }
+          window.stepScene(msg.t);
+          gl.readPixels(0, 0, W, H, gl.RGBA, gl.UNSIGNED_BYTE, pxBuf);
+          ws.send(pxBuf.buffer);
+        } catch (err) {
+          ws.send(JSON.stringify({ error: err && err.stack ? err.stack : String(err) }));
+        }
+      };
+    } else {
+      const clock = new THREE.Clock();
+      function loop() {
+        requestAnimationFrame(loop);
+        window.stepScene(clock.getElapsedTime() % 43.33);
+      }
+      loop();
+    }
+  </script>
+</body>
+</html>

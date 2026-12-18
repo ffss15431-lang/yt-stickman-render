@@ -1,0 +1,744 @@
+{
+  "total_duration_s": 43.3283,
+  "beat_starts": {
+    "1": 0.0,
+    "2": 7.8724,
+    "3": 17.2265,
+    "4": 26.0234,
+    "5": 34.5608
+  },
+  "words": [
+    {
+      "word": "If",
+      "beat": 1,
+      "start_s": 0.02,
+      "end_s": 0.14
+    },
+    {
+      "word": "a",
+      "beat": 1,
+      "start_s": 0.0981,
+      "end_s": 0.2181
+    },
+    {
+      "word": "city",
+      "beat": 1,
+      "start_s": 0.1539,
+      "end_s": 0.5222
+    },
+    {
+      "word": "is",
+      "beat": 1,
+      "start_s": 0.5222,
+      "end_s": 0.6673
+    },
+    {
+      "word": "drowning",
+      "beat": 1,
+      "start_s": 0.6673,
+      "end_s": 1.1919
+    },
+    {
+      "word": "in",
+      "beat": 1,
+      "start_s": 1.1919,
+      "end_s": 1.3119
+    },
+    {
+      "word": "traffic",
+      "beat": 1,
+      "start_s": 1.27,
+      "end_s": 1.8169
+    },
+    {
+      "word": "building",
+      "beat": 1,
+      "start_s": 2.0512,
+      "end_s": 2.3414
+    },
+    {
+      "word": "a",
+      "beat": 1,
+      "start_s": 2.3414,
+      "end_s": 2.4614
+    },
+    {
+      "word": "brand-new",
+      "beat": 1,
+      "start_s": 2.4084,
+      "end_s": 2.8436
+    },
+    {
+      "word": "shortcut",
+      "beat": 1,
+      "start_s": 2.8437,
+      "end_s": 3.4017
+    },
+    {
+      "word": "should",
+      "beat": 1,
+      "start_s": 3.4575,
+      "end_s": 3.6361
+    },
+    {
+      "word": "fix",
+      "beat": 1,
+      "start_s": 3.6361,
+      "end_s": 3.9821
+    },
+    {
+      "word": "it",
+      "beat": 1,
+      "start_s": 3.9932,
+      "end_s": 4.1383
+    },
+    {
+      "word": "Instead",
+      "beat": 1,
+      "start_s": 4.2455,
+      "end_s": 4.7796
+    },
+    {
+      "word": "it",
+      "beat": 1,
+      "start_s": 4.9955,
+      "end_s": 5.1155
+    },
+    {
+      "word": "can",
+      "beat": 1,
+      "start_s": 5.0523,
+      "end_s": 5.1723
+    },
+    {
+      "word": "trap",
+      "beat": 1,
+      "start_s": 5.1432,
+      "end_s": 5.5182
+    },
+    {
+      "word": "every",
+      "beat": 1,
+      "start_s": 5.7114,
+      "end_s": 5.9727
+    },
+    {
+      "word": "single",
+      "beat": 1,
+      "start_s": 5.9727,
+      "end_s": 6.2454
+    },
+    {
+      "word": "driver",
+      "beat": 1,
+      "start_s": 6.2455,
+      "end_s": 6.7
+    },
+    {
+      "word": "in",
+      "beat": 1,
+      "start_s": 6.7114,
+      "end_s": 6.8314
+    },
+    {
+      "word": "a",
+      "beat": 1,
+      "start_s": 6.8023,
+      "end_s": 6.9223
+    },
+    {
+      "word": "worse",
+      "beat": 1,
+      "start_s": 6.8705,
+      "end_s": 7.1546
+    },
+    {
+      "word": "gridlock",
+      "beat": 1,
+      "start_s": 7.1546,
+      "end_s": 7.7114
+    },
+    {
+      "word": "Imagine",
+      "beat": 2,
+      "start_s": 7.8924,
+      "end_s": 8.2686
+    },
+    {
+      "word": "two",
+      "beat": 2,
+      "start_s": 8.2796,
+      "end_s": 8.523
+    },
+    {
+      "word": "separate",
+      "beat": 2,
+      "start_s": 8.5341,
+      "end_s": 8.877
+    },
+    {
+      "word": "highways",
+      "beat": 2,
+      "start_s": 8.877,
+      "end_s": 9.419
+    },
+    {
+      "word": "between",
+      "beat": 2,
+      "start_s": 9.4743,
+      "end_s": 9.7951
+    },
+    {
+      "word": "home",
+      "beat": 2,
+      "start_s": 9.7951,
+      "end_s": 10.127
+    },
+    {
+      "word": "and",
+      "beat": 2,
+      "start_s": 10.2044,
+      "end_s": 10.3244
+    },
+    {
+      "word": "work",
+      "beat": 2,
+      "start_s": 10.2929,
+      "end_s": 10.6469
+    },
+    {
+      "word": "Half",
+      "beat": 2,
+      "start_s": 10.7644,
+      "end_s": 10.9635
+    },
+    {
+      "word": "the",
+      "beat": 2,
+      "start_s": 10.9635,
+      "end_s": 11.0835
+    },
+    {
+      "word": "drivers",
+      "beat": 2,
+      "start_s": 11.0299,
+      "end_s": 11.406
+    },
+    {
+      "word": "take",
+      "beat": 2,
+      "start_s": 11.406,
+      "end_s": 11.5719
+    },
+    {
+      "word": "the",
+      "beat": 2,
+      "start_s": 11.5719,
+      "end_s": 11.6919
+    },
+    {
+      "word": "upper",
+      "beat": 2,
+      "start_s": 11.6715,
+      "end_s": 11.9149
+    },
+    {
+      "word": "road",
+      "beat": 2,
+      "start_s": 11.9149,
+      "end_s": 12.2246
+    },
+    {
+      "word": "half",
+      "beat": 2,
+      "start_s": 12.5675,
+      "end_s": 12.7445
+    },
+    {
+      "word": "take",
+      "beat": 2,
+      "start_s": 12.7445,
+      "end_s": 12.9104
+    },
+    {
+      "word": "the",
+      "beat": 2,
+      "start_s": 12.9104,
+      "end_s": 13.0304
+    },
+    {
+      "word": "lower",
+      "beat": 2,
+      "start_s": 12.9768,
+      "end_s": 13.2423
+    },
+    {
+      "word": "road",
+      "beat": 2,
+      "start_s": 13.2423,
+      "end_s": 13.5409
+    },
+    {
+      "word": "and",
+      "beat": 2,
+      "start_s": 13.8839,
+      "end_s": 14.0719
+    },
+    {
+      "word": "everyone",
+      "beat": 2,
+      "start_s": 14.083,
+      "end_s": 14.4149
+    },
+    {
+      "word": "arrives",
+      "beat": 2,
+      "start_s": 14.4149,
+      "end_s": 14.9237
+    },
+    {
+      "word": "smoothly",
+      "beat": 2,
+      "start_s": 14.9348,
+      "end_s": 15.6759
+    },
+    {
+      "word": "in",
+      "beat": 2,
+      "start_s": 15.7644,
+      "end_s": 15.9082
+    },
+    {
+      "word": "forty-five",
+      "beat": 2,
+      "start_s": 15.9193,
+      "end_s": 16.5609
+    },
+    {
+      "word": "minutes",
+      "beat": 2,
+      "start_s": 16.5609,
+      "end_s": 17.0144
+    },
+    {
+      "word": "So",
+      "beat": 3,
+      "start_s": 17.2465,
+      "end_s": 17.3891
+    },
+    {
+      "word": "city",
+      "beat": 3,
+      "start_s": 17.4,
+      "end_s": 17.6522
+    },
+    {
+      "word": "planners",
+      "beat": 3,
+      "start_s": 17.6522,
+      "end_s": 18.0031
+    },
+    {
+      "word": "build",
+      "beat": 3,
+      "start_s": 18.0141,
+      "end_s": 18.1895
+    },
+    {
+      "word": "a",
+      "beat": 3,
+      "start_s": 18.2005,
+      "end_s": 18.3205
+    },
+    {
+      "word": "fast",
+      "beat": 3,
+      "start_s": 18.2334,
+      "end_s": 18.6719
+    },
+    {
+      "word": "shortcut",
+      "beat": 3,
+      "start_s": 18.672,
+      "end_s": 19.2202
+    },
+    {
+      "word": "linking",
+      "beat": 3,
+      "start_s": 19.2312,
+      "end_s": 19.5272
+    },
+    {
+      "word": "the",
+      "beat": 3,
+      "start_s": 19.5382,
+      "end_s": 19.6582
+    },
+    {
+      "word": "middle",
+      "beat": 3,
+      "start_s": 19.593,
+      "end_s": 19.8891
+    },
+    {
+      "word": "Suddenly",
+      "beat": 3,
+      "start_s": 20.0217,
+      "end_s": 20.5151
+    },
+    {
+      "word": "every",
+      "beat": 3,
+      "start_s": 20.7125,
+      "end_s": 20.9647
+    },
+    {
+      "word": "selfish",
+      "beat": 3,
+      "start_s": 20.9647,
+      "end_s": 21.4472
+    },
+    {
+      "word": "driver",
+      "beat": 3,
+      "start_s": 21.4472,
+      "end_s": 21.8419
+    },
+    {
+      "word": "switches",
+      "beat": 3,
+      "start_s": 21.8529,
+      "end_s": 22.2476
+    },
+    {
+      "word": "to",
+      "beat": 3,
+      "start_s": 22.2586,
+      "end_s": 22.3786
+    },
+    {
+      "word": "the",
+      "beat": 3,
+      "start_s": 22.3353,
+      "end_s": 22.4553
+    },
+    {
+      "word": "exact",
+      "beat": 3,
+      "start_s": 22.4011,
+      "end_s": 22.8397
+    },
+    {
+      "word": "same",
+      "beat": 3,
+      "start_s": 22.8507,
+      "end_s": 23.1796
+    },
+    {
+      "word": "path",
+      "beat": 3,
+      "start_s": 23.1796,
+      "end_s": 23.684
+    },
+    {
+      "word": "trying",
+      "beat": 3,
+      "start_s": 24.0458,
+      "end_s": 24.2213
+    },
+    {
+      "word": "to",
+      "beat": 3,
+      "start_s": 24.2213,
+      "end_s": 24.3413
+    },
+    {
+      "word": "shave",
+      "beat": 3,
+      "start_s": 24.2542,
+      "end_s": 24.6818
+    },
+    {
+      "word": "off",
+      "beat": 3,
+      "start_s": 24.7805,
+      "end_s": 25.0327
+    },
+    {
+      "word": "five",
+      "beat": 3,
+      "start_s": 25.0437,
+      "end_s": 25.3507
+    },
+    {
+      "word": "minutes",
+      "beat": 3,
+      "start_s": 25.3616,
+      "end_s": 25.8222
+    },
+    {
+      "word": "Now",
+      "beat": 4,
+      "start_s": 26.0434,
+      "end_s": 26.2443
+    },
+    {
+      "word": "both",
+      "beat": 4,
+      "start_s": 26.3224,
+      "end_s": 26.5791
+    },
+    {
+      "word": "routes",
+      "beat": 4,
+      "start_s": 26.5791,
+      "end_s": 26.847
+    },
+    {
+      "word": "dump",
+      "beat": 4,
+      "start_s": 26.847,
+      "end_s": 27.1483
+    },
+    {
+      "word": "into",
+      "beat": 4,
+      "start_s": 27.2599,
+      "end_s": 27.4608
+    },
+    {
+      "word": "one",
+      "beat": 4,
+      "start_s": 27.4608,
+      "end_s": 27.7064
+    },
+    {
+      "word": "bottleneck",
+      "beat": 4,
+      "start_s": 27.7064,
+      "end_s": 28.3425
+    },
+    {
+      "word": "Nobody",
+      "beat": 4,
+      "start_s": 28.4407,
+      "end_s": 28.7755
+    },
+    {
+      "word": "dares",
+      "beat": 4,
+      "start_s": 28.7867,
+      "end_s": 29.155
+    },
+    {
+      "word": "switch",
+      "beat": 4,
+      "start_s": 29.1662,
+      "end_s": 29.4898
+    },
+    {
+      "word": "back",
+      "beat": 4,
+      "start_s": 29.501,
+      "end_s": 29.8581
+    },
+    {
+      "word": "the",
+      "beat": 4,
+      "start_s": 30.2041,
+      "end_s": 30.3241
+    },
+    {
+      "word": "rain",
+      "beat": 4,
+      "start_s": 30.3045,
+      "end_s": 30.6282
+    },
+    {
+      "word": "clears",
+      "beat": 4,
+      "start_s": 30.6394,
+      "end_s": 31.2532
+    },
+    {
+      "word": "and",
+      "beat": 4,
+      "start_s": 31.443,
+      "end_s": 31.6327
+    },
+    {
+      "word": "every",
+      "beat": 4,
+      "start_s": 31.7555,
+      "end_s": 32.001
+    },
+    {
+      "word": "driver",
+      "beat": 4,
+      "start_s": 32.001,
+      "end_s": 32.4139
+    },
+    {
+      "word": "is",
+      "beat": 4,
+      "start_s": 32.4251,
+      "end_s": 32.5451
+    },
+    {
+      "word": "stuck",
+      "beat": 4,
+      "start_s": 32.5255,
+      "end_s": 32.7599
+    },
+    {
+      "word": "crawling",
+      "beat": 4,
+      "start_s": 32.7599,
+      "end_s": 33.1282
+    },
+    {
+      "word": "for",
+      "beat": 4,
+      "start_s": 33.1394,
+      "end_s": 33.2594
+    },
+    {
+      "word": "sixty-five",
+      "beat": 4,
+      "start_s": 33.251,
+      "end_s": 33.8871
+    },
+    {
+      "word": "minutes",
+      "beat": 4,
+      "start_s": 33.8871,
+      "end_s": 34.3447
+    },
+    {
+      "word": "Demolish",
+      "beat": 5,
+      "start_s": 34.5808,
+      "end_s": 34.979
+    },
+    {
+      "word": "that",
+      "beat": 5,
+      "start_s": 34.979,
+      "end_s": 35.099
+    },
+    {
+      "word": "shortcut",
+      "beat": 5,
+      "start_s": 35.0897,
+      "end_s": 35.6649
+    },
+    {
+      "word": "and",
+      "beat": 5,
+      "start_s": 36.0189,
+      "end_s": 36.1389
+    },
+    {
+      "word": "traffic",
+      "beat": 5,
+      "start_s": 36.3618,
+      "end_s": 36.8817
+    },
+    {
+      "word": "magically",
+      "beat": 5,
+      "start_s": 36.8817,
+      "end_s": 37.4238
+    },
+    {
+      "word": "speeds",
+      "beat": 5,
+      "start_s": 37.4238,
+      "end_s": 37.9437
+    },
+    {
+      "word": "up",
+      "beat": 5,
+      "start_s": 37.9437,
+      "end_s": 38.0764
+    },
+    {
+      "word": "again",
+      "beat": 5,
+      "start_s": 38.0764,
+      "end_s": 38.4193
+    },
+    {
+      "word": "because",
+      "beat": 5,
+      "start_s": 38.5641,
+      "end_s": 38.8457
+    },
+    {
+      "word": "sometimes",
+      "beat": 5,
+      "start_s": 38.8569,
+      "end_s": 39.634
+    },
+    {
+      "word": "giving",
+      "beat": 5,
+      "start_s": 39.8367,
+      "end_s": 40.0957
+    },
+    {
+      "word": "everyone",
+      "beat": 5,
+      "start_s": 40.1069,
+      "end_s": 40.4785
+    },
+    {
+      "word": "a",
+      "beat": 5,
+      "start_s": 40.4785,
+      "end_s": 40.5985
+    },
+    {
+      "word": "faster",
+      "beat": 5,
+      "start_s": 40.5123,
+      "end_s": 41.0529
+    },
+    {
+      "word": "choice",
+      "beat": 5,
+      "start_s": 41.0529,
+      "end_s": 41.4583
+    },
+    {
+      "word": "slows",
+      "beat": 5,
+      "start_s": 41.5596,
+      "end_s": 42.0889
+    },
+    {
+      "word": "the",
+      "beat": 5,
+      "start_s": 42.1002,
+      "end_s": 42.2202
+    },
+    {
+      "word": "whole",
+      "beat": 5,
+      "start_s": 42.1678,
+      "end_s": 42.4155
+    },
+    {
+      "word": "world",
+      "beat": 5,
+      "start_s": 42.4268,
+      "end_s": 42.6745
+    },
+    {
+      "word": "down",
+      "beat": 5,
+      "start_s": 42.6858,
+      "end_s": 43.0236
+    }
+  ]
+}

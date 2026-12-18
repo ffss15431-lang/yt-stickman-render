@@ -1,0 +1,23 @@
+TITLE: Why Adding a New Road Makes Traffic WORSE (Braess's Paradox)
+STYLE: 2D Hand-Drawn Stickman inside Stylized Painted 3D World (1080x1920 @ 30 fps Three.js)
+TARGET DURATION: ~45-47 seconds
+
+[Beat 1: 0:00 - 0:08 | Cold Paradox Hook — Sunset Overpass Ribbon Cutting]
+Scene: Elevated city overpass at golden sunset. Stickman Mayor proudly cuts a red ribbon with golden scissors to open a new highway shortcut, while traffic behind him instantly freezes into glowing red brake lights.
+VO: "If a city is drowning in traffic, building a brand-new shortcut should fix it. Instead, it can trap every single driver in a worse gridlock."
+
+[Beat 2: 0:08 - 0:18 | The Clean Baseline — Morning Valley Two-Route Split]
+Scene: Crisp morning valley with two balanced curved highways (North Scenic Route & South Highway) between Home Town and Tech City. Cars split evenly 50/50 and glide smoothly in 45 minutes.
+VO: "Imagine two separate highways between home and work. Half the drivers take the upper road, half take the lower road, and everyone arrives smoothly in forty-five minutes."
+
+[Beat 3: 0:18 - 0:28 | The Tempting Shortcut — Construction Switch & Gantry Ignition]
+Scene: Roadside control booth beside a shiny new Center Shortcut Bridge linking the two roads. Stickman Engineer pulls a giant lever; yellow barrier lifts, gantry signs light up, and every car greedily swerves into the middle.
+VO: "So city planners build a fast shortcut linking the middle. Suddenly, every selfish driver switches to the exact same path, trying to shave off five minutes."
+
+[Beat 4: 0:28 - 0:38 | The Trap Inside the Car — Interior Cockpit POV (Rain Clearing)]
+Scene: Strictly INSIDE car cockpit looking across Stickman driver & steering wheel out the front windshield into bumper-to-bumper shortcut traffic. Rain beats on windshield as wipers sweep; rain stops and clouds break to show a 65-minute jam.
+VO: "Now both routes dump into one bottleneck. Nobody dares switch back, the rain clears, and every driver is stuck crawling for sixty-five minutes."
+
+[Beat 5: 0:38 - 0:46 | Proof & Razor Payoff — War Room Map to Closing the Road]
+Scene: Planner's desk table model cutting to Mayor slamming the shortcut barrier CLOSED. Traffic immediately splits back onto both outer loops and zooms free in 45 minutes while Stickman driver cheers.
+VO: "Demolish that shortcut, and traffic magically speeds up again—because sometimes, giving everyone a faster choice slows the whole world down."
